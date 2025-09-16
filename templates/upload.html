@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Data - NAFLD ML Framework{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-12">
+        <h2><i class="fas fa-upload text-primary"></i> Upload Patient Data</h2>
+        <p class="lead">Choose how to provide patient data for NAFLD risk prediction</p>
+    </div>
+</div>
+
+<div class="row">
+    <!-- CSV Upload -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-file-csv"></i> Upload CSV File</h5>
+            </div>
+            <div class="card-body">
+                <p>Upload a CSV file containing multiple patient records for batch processing.</p>
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="csvFile" class="form-label">Select CSV File</label>
+                        <input type="file" class="form-control" name="file" id="csvFile" accept=".csv" required>
+                        <div class="form-text">File should contain columns for all biochemical and lifestyle features.</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-upload"></i> Upload CSV
+                    </button>
+                </form>
+                
+                <div class="mt-3">
+                    <small class="text-muted">
+                        <strong>Expected columns:</strong> Age, BMI, Alcohol_Consumption, Exercise_Frequency, Diet_Quality, Systolic_BP, Diastolic_BP, ALT, AST, GGT, Total_Cholesterol, LDL_Cholesterol, HDL_Cholesterol, Triglycerides, Fasting_Glucose, HbA1c, Insulin, Diabetes, Hypertension, Metabolic_Syndrome
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Manual Entry -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-keyboard"></i> Manual Entry</h5>
+            </div>
+            <div class="card-body">
+                <p>Enter patient data manually for individual risk prediction.</p>
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="name" class="form-label">Patient Name</label>
+                            <input type="text" class="form-control" name="name" id="name" placeholder="Patient Name">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="age" class="form-label">Age *</label>
+                            <input type="number" class="form-control" name="age" id="age" min="18" max="100" required>
+                        </div>
+                    </div>
+                    
+                    <h6 class="text-primary">Lifestyle Factors</h6>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="bmi" class="form-label">BMI *</label>
+                            <input type="number" class="form-control" name="bmi" id="bmi" min="15" max="50" step="0.1" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="alcohol_consumption" class="form-label">Alcohol (units/week) *</label>
+                            <input type="number" class="form-control" name="alcohol_consumption" id="alcohol_consumption" min="0" max="50" step="0.1" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="exercise_frequency" class="form-label">Exercise (hours/week) *</label>
+                            <input type="number" class="form-control" name="exercise_frequency" id="exercise_frequency" min="0" max="20" step="0.1" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="diet_quality" class="form-label">Diet Quality (1-10) *</label>
+                            <input type="number" class="form-control" name="diet_quality" id="diet_quality" min="1" max="10" step="0.1" required>
+                        </div>
+                    </div>
+                    
+                    <h6 class="text-primary">Vital Signs</h6>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="systolic_bp" class="form-label">Systolic BP *</label>
+                            <input type="number" class="form-control" name="systolic_bp" id="systolic_bp" min="90" max="200" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="diastolic_bp" class="form-label">Diastolic BP *</label>
+                            <input type="number" class="form-control" name="diastolic_bp" id="diastolic_bp" min="60" max="120" required>
+                        </div>
+                    </div>
+                    
+                    <h6 class="text-primary">Liver Enzymes</h6>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="alt" class="form-label">ALT (U/L) *</label>
+                            <input type="number" class="form-control" name="alt" id="alt" min="5" max="200" step="0.1" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="ast" class="form-label">AST (U/L) *</label>
+                            <input type="number" class="form-control" name="ast" id="ast" min="5" max="200" step="0.1" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="ggt" class="form-label">GGT (U/L) *</label>
+                            <input type="number" class="form-control" name="ggt" id="ggt" min="5" max="300" step="0.1" required>
+                        </div>
+                    </div>
+                    
+                    <h6 class="text-primary">Lipid Profile</h6>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="total_cholesterol" class="form-label">Total Cholesterol *</label>
+                            <input type="number" class="form-control" name="total_cholesterol" id="total_cholesterol" min="100" max="400" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="ldl_cholesterol" class="form-label">LDL Cholesterol *</label>
+                            <input type="number" class="form-control" name="ldl_cholesterol" id="ldl_cholesterol" min="50" max="300" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="hdl_cholesterol" class="form-label">HDL Cholesterol *</label>
+                            <input type="number" class="form-control" name="hdl_cholesterol" id="hdl_cholesterol" min="20" max="100" required>
+                        </div>
+                    </div>
+                    
+                    <h6 class="text-primary">Metabolic Markers</h6>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="triglycerides" class="form-label">Triglycerides *</label>
+                            <input type="number" class="form-control" name="triglycerides" id="triglycerides" min="30" max="600" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="fasting_glucose" class="form-label">Fasting Glucose *</label>
+                            <input type="number" class="form-control" name="fasting_glucose" id="fasting_glucose" min="60" max="250" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="hba1c" class="form-label">HbA1c (%) *</label>
+                            <input type="number" class="form-control" name="hba1c" id="hba1c" min="4" max="15" step="0.1" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <label for="insulin" class="form-label">Insulin (μU/mL) *</label>
+                            <input type="number" class="form-control" name="insulin" id="insulin" min="1" max="50" step="0.1" required>
+                        </div>
+                    </div>
+                    
+                    <h6 class="text-primary">Clinical Conditions</h6>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="diabetes" value="1" id="diabetes">
+                                <label class="form-check-label" for="diabetes">Diabetes</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="hypertension" value="1" id="hypertension">
+                                <label class="form-check-label" for="hypertension">Hypertension</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="metabolic_syndrome" value="1" id="metabolic_syndrome">
+                                <label class="form-check-label" for="metabolic_syndrome">Metabolic Syndrome</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-calculator"></i> Predict NAFLD Risk
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

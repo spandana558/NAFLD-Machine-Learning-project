@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Home - NAFLD ML Framework{% endblock %}
+
+{% block content %}
+<div class="hero-section bg-primary text-white rounded p-5 mb-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <h1 class="display-4 fw-bold">NAFLD Risk Prediction</h1>
+            <p class="lead">Non-Invasive Machine Learning Framework for Early Detection and Risk Prediction of Non-Alcoholic Fatty Liver Disease (NAFLD)</p>
+            <a href="{{ url_for('upload_data') }}" class="btn btn-light btn-lg">
+                <i class="fas fa-play"></i> Start Prediction
+            </a>
+        </div>
+        <div class="col-lg-4 text-center">
+            <i class="fas fa-heartbeat" style="font-size: 120px; opacity: 0.3;"></i>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-robot fa-3x text-primary mb-3"></i>
+                <h5 class="card-title">Advanced ML Models</h5>
+                <p class="card-text">5 state-of-the-art algorithms: Random Forest, XGBoost, Logistic Regression, SVM, and KNN with automated best model selection.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-search fa-3x text-success mb-3"></i>
+                <h5 class="card-title">Explainable AI</h5>
+                <p class="card-text">SHAP integration provides clear explanations for each prediction, helping understand which factors influence NAFLD risk.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-chart-line fa-3x text-info mb-3"></i>
+                <h5 class="card-title">Comprehensive Analysis</h5>
+                <p class="card-text">Risk stratification, patient comparison, model performance analysis, and personalized recommendations.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-6">
+        <h3><i class="fas fa-flask text-primary"></i> How It Works</h3>
+        <ol class="list-group list-group-numbered">
+            <li class="list-group-item">Upload patient data (CSV) or enter manually</li>
+            <li class="list-group-item">Advanced ML algorithms analyze biochemical and lifestyle factors</li>
+            <li class="list-group-item">Get risk prediction: Low / Medium / High</li>
+            <li class="list-group-item">View SHAP explanations for each prediction</li>
+            <li class="list-group-item">Compare patients and export detailed reports</li>
+        </ol>
+    </div>
+    
+    <div class="col-md-6">
+        <h3><i class="fas fa-microscope text-primary"></i> Features Analyzed</h3>
+        <div class="row">
+            <div class="col-sm-6">
+                <h6 class="text-muted">Biochemical Markers</h6>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-check-circle text-success"></i> ALT, AST, GGT</li>
+                    <li><i class="fas fa-check-circle text-success"></i> Cholesterol Panel</li>
+                    <li><i class="fas fa-check-circle text-success"></i> Glucose & Insulin</li>
+                    <li><i class="fas fa-check-circle text-success"></i> HbA1c</li>
+                </ul>
+            </div>
+            <div class="col-sm-6">
+                <h6 class="text-muted">Lifestyle & Clinical</h6>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-check-circle text-success"></i> BMI & Age</li>
+                    <li><i class="fas fa-check-circle text-success"></i> Exercise & Diet</li>
+                    <li><i class="fas fa-check-circle text-success"></i> Blood Pressure</li>
+                    <li><i class="fas fa-check-circle text-success"></i> Metabolic Syndrome</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="alert alert-info mt-4">
+    <h5><i class="fas fa-info-circle"></i> Important Note</h5>
+    <p class="mb-0">This tool is for research and educational purposes. Always consult with healthcare professionals for medical decisions. The predictions are based on machine learning models and should not replace clinical judgment.</p>
+</div>
+{% endblock %}

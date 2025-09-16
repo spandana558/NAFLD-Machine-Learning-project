@@ -1,0 +1,337 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Comparison - NAFLD ML Framework{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-12">
+        <h2><i class="fas fa-balance-scale text-primary"></i> Patient Comparison</h2>
+        <p class="lead">Compare NAFLD risk profiles between different patients</p>
+    </div>
+</div>
+
+{% if patients %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-user"></i> Select Patient A</h5>
+            </div>
+            <div class="card-body">
+                <select class="form-select" id="patientA" onchange="updateComparison()">
+                    <option value="">Select a patient...</option>
+                    {% for patient in patients %}
+                    <option value="{{ patient.id }}">
+                        {{ patient.name or ('Patient ' + patient.id|string) }} 
+                        (Age: {{ patient.age }}, BMI: {{ patient.bmi }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-user"></i> Select Patient B</h5>
+            </div>
+            <div class="card-body">
+                <select class="form-select" id="patientB" onchange="updateComparison()">
+                    <option value="">Select a patient...</option>
+                    {% for patient in patients %}
+                    <option value="{{ patient.id }}">
+                        {{ patient.name or ('Patient ' + patient.id|string) }} 
+                        (Age: {{ patient.age }}, BMI: {{ patient.bmi }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Comparison Results -->
+<div id="comparisonResults" style="display: none;">
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5><i class="fas fa-user"></i> Patient A Profile</h5>
+                </div>
+                <div class="card-body" id="patientAProfile">
+                    <!-- Patient A details will be loaded here -->
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5><i class="fas fa-user"></i> Patient B Profile</h5>
+                </div>
+                <div class="card-body" id="patientBProfile">
+                    <!-- Patient B details will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Risk Comparison -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-chart-bar"></i> Risk Level Comparison</h5>
+                </div>
+                <div class="card-body">
+                    <div id="riskComparison">
+                        <!-- Risk comparison will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Feature Comparison -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-microscope"></i> Detailed Feature Comparison</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped" id="featureComparison">
+                            <thead>
+                                <tr>
+                                    <th>Feature</th>
+                                    <th>Patient A</th>
+                                    <th>Patient B</th>
+                                    <th>Difference</th>
+                                    <th>Clinical Significance</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Feature comparison rows will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Patients for Quick Comparison -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-history"></i> Recent Patients</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Patient</th>
+                                <th>Age</th>
+                                <th>BMI</th>
+                                <th>Risk Level</th>
+                                <th>Key Markers</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for patient in patients %}
+                            <tr>
+                                <td>{{ patient.name or ('Patient ' + patient.id|string) }}</td>
+                                <td>{{ patient.age }}</td>
+                                <td>{{ patient.bmi }}</td>
+                                <td>
+                                    {% if patient.predicted_risk == 0 %}
+                                        <span class="badge bg-success">Low Risk</span>
+                                    {% elif patient.predicted_risk == 1 %}
+                                        <span class="badge bg-warning">Medium Risk</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">High Risk</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <small>
+                                        ALT: {{ patient.alt }}, 
+                                        Chol: {{ patient.total_cholesterol }}
+                                    </small>
+                                </td>
+                                <td>
+                                    <small>{{ patient.created_at }}</small>
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary" 
+                                            onclick="selectForComparison({{ patient.id }}, '{{ patient.name or ('Patient ' + patient.id|string) }}')">
+                                        <i class="fas fa-plus"></i> Compare
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<!-- Empty State -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-balance-scale fa-4x text-muted mb-3"></i>
+                <h4>No Patients Available for Comparison</h4>
+                <p class="text-muted">You need at least 2 patients in the system to perform comparisons.</p>
+                <a href="{{ url_for('upload_data') }}" class="btn btn-primary">
+                    <i class="fas fa-upload"></i> Add Patient Data
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<script>
+// Patient data for comparison
+const patientData = {{ patients | tojson | safe }};
+
+function updateComparison() {
+    const patientAId = document.getElementById('patientA').value;
+    const patientBId = document.getElementById('patientB').value;
+    
+    if (patientAId && patientBId) {
+        const patientA = patientData.find(p => p.id == patientAId);
+        const patientB = patientData.find(p => p.id == patientBId);
+        
+        if (patientA && patientB) {
+            showComparison(patientA, patientB);
+        }
+    } else {
+        document.getElementById('comparisonResults').style.display = 'none';
+    }
+}
+
+function showComparison(patientA, patientB) {
+    // Show comparison section
+    document.getElementById('comparisonResults').style.display = 'block';
+    
+    // Update patient profiles
+    updatePatientProfile('patientAProfile', patientA);
+    updatePatientProfile('patientBProfile', patientB);
+    
+    // Update risk comparison
+    updateRiskComparison(patientA, patientB);
+    
+    // Update feature comparison
+    updateFeatureComparison(patientA, patientB);
+}
+
+function updatePatientProfile(elementId, patient) {
+    const riskLabels = ['Low Risk', 'Medium Risk', 'High Risk'];
+    const riskColors = ['success', 'warning', 'danger'];
+    
+    document.getElementById(elementId).innerHTML = `
+        <h6>${patient.name || 'Patient ' + patient.id}</h6>
+        <div class="mb-3">
+            <span class="badge bg-${riskColors[patient.predicted_risk]}">${riskLabels[patient.predicted_risk]}</span>
+        </div>
+        <p><strong>Age:</strong> ${patient.age} years</p>
+        <p><strong>BMI:</strong> ${patient.bmi}</p>
+        <p><strong>Key Markers:</strong></p>
+        <ul>
+            <li>ALT: ${patient.alt} U/L</li>
+            <li>AST: ${patient.ast} U/L</li>
+            <li>Total Cholesterol: ${patient.total_cholesterol} mg/dL</li>
+            <li>Fasting Glucose: ${patient.fasting_glucose} mg/dL</li>
+        </ul>
+    `;
+}
+
+function updateRiskComparison(patientA, patientB) {
+    const riskLabels = ['Low Risk', 'Medium Risk', 'High Risk'];
+    const riskColors = ['success', 'warning', 'danger'];
+    
+    document.getElementById('riskComparison').innerHTML = `
+        <div class="row text-center">
+            <div class="col-md-5">
+                <h4>Patient A</h4>
+                <div class="badge bg-${riskColors[patientA.predicted_risk]} p-3 fs-5">
+                    ${riskLabels[patientA.predicted_risk]}
+                </div>
+            </div>
+            <div class="col-md-2">
+                <h4>vs</h4>
+                <i class="fas fa-balance-scale fa-2x text-muted"></i>
+            </div>
+            <div class="col-md-5">
+                <h4>Patient B</h4>
+                <div class="badge bg-${riskColors[patientB.predicted_risk]} p-3 fs-5">
+                    ${riskLabels[patientB.predicted_risk]}
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function updateFeatureComparison(patientA, patientB) {
+    const features = [
+        {key: 'age', label: 'Age', unit: 'years'},
+        {key: 'bmi', label: 'BMI', unit: ''},
+        {key: 'alt', label: 'ALT', unit: 'U/L'},
+        {key: 'ast', label: 'AST', unit: 'U/L'},
+        {key: 'total_cholesterol', label: 'Total Cholesterol', unit: 'mg/dL'},
+        {key: 'fasting_glucose', label: 'Fasting Glucose', unit: 'mg/dL'},
+        {key: 'exercise_frequency', label: 'Exercise', unit: 'hrs/week'},
+        {key: 'alcohol_consumption', label: 'Alcohol', unit: 'units/week'}
+    ];
+    
+    let tableBody = '';
+    features.forEach(feature => {
+        const valueA = patientA[feature.key];
+        const valueB = patientB[feature.key];
+        const diff = (valueA - valueB).toFixed(1);
+        const diffClass = diff > 0 ? 'text-danger' : diff < 0 ? 'text-success' : 'text-muted';
+        
+        tableBody += `
+            <tr>
+                <td>${feature.label}</td>
+                <td>${valueA} ${feature.unit}</td>
+                <td>${valueB} ${feature.unit}</td>
+                <td class="${diffClass}">
+                    ${diff > 0 ? '+' : ''}${diff} ${feature.unit}
+                </td>
+                <td><small class="text-muted">Clinical interpretation</small></td>
+            </tr>
+        `;
+    });
+    
+    document.querySelector('#featureComparison tbody').innerHTML = tableBody;
+}
+
+function selectForComparison(patientId, patientName) {
+    const patientASelect = document.getElementById('patientA');
+    const patientBSelect = document.getElementById('patientB');
+    
+    if (!patientASelect.value) {
+        patientASelect.value = patientId;
+    } else if (!patientBSelect.value) {
+        patientBSelect.value = patientId;
+    } else {
+        // Move A to B, set new A
+        patientBSelect.value = patientASelect.value;
+        patientASelect.value = patientId;
+    }
+    
+    updateComparison();
+}
+</script>
+{% endblock %}
