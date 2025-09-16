@@ -331,7 +331,7 @@ def make_single_prediction(patient_data):
         
         X = np.array(features).reshape(1, -1)
         
-        # Scale if needed
+        # Scale if needed (only for Logistic Regression)
         if model_metadata.get('model_uses_scaling', False):
             X = scaler.transform(X)
         

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 Machine Learning Pipeline for NAFLD Risk Prediction
-Implements multiple ML algorithms with model comparison and SHAP explanations
+Implements three sophisticated ML algorithms (Random Forest, XGBoost, Logistic Regression) 
+with model comparison and SHAP explanations for optimal clinical decision support
 """
 
 import pandas as pd
@@ -27,7 +28,10 @@ import os
 
 class NAFLDMLPipeline:
     """
-    Comprehensive ML pipeline for NAFLD risk prediction with model comparison and SHAP explanations
+    Sophisticated ML pipeline for NAFLD risk prediction using three state-of-the-art algorithms:
+    - Random Forest: Ensemble method with excellent interpretability
+    - XGBoost: Advanced gradient boosting for superior performance
+    - Logistic Regression: Linear model for clinical baseline and interpretability
     """
     
     def __init__(self, data_path='data/nafld_dataset.csv'):
@@ -44,69 +48,34 @@ class NAFLDMLPipeline:
         self.y_train = None
         self.y_test = None
         
-        # Define models to train with extensive comparison
+        # Define the most sophisticated and relevant models for NAFLD prediction
         self.model_configs = {
             'Random Forest': {
                 'model': RandomForestClassifier(random_state=42, n_jobs=1),
                 'params': {
-                    'n_estimators': [50, 100, 150],
-                    'max_depth': [10, 15, None],
-                    'min_samples_split': [2, 5]
+                    'n_estimators': [100, 200, 300],
+                    'max_depth': [10, 15, 20, None],
+                    'min_samples_split': [2, 5, 10],
+                    'min_samples_leaf': [1, 2, 4]
                 }
             },
             'XGBoost': {
                 'model': XGBClassifier(random_state=42, eval_metric='mlogloss', n_jobs=1, tree_method='hist'),
                 'params': {
-                    'n_estimators': [50, 100, 150],
-                    'max_depth': [3, 6, 9],
-                    'learning_rate': [0.1, 0.2]
+                    'n_estimators': [100, 200, 300],
+                    'max_depth': [3, 6, 9, 12],
+                    'learning_rate': [0.01, 0.1, 0.2],
+                    'subsample': [0.8, 0.9, 1.0],
+                    'colsample_bytree': [0.8, 0.9, 1.0]
                 }
             },
             'Logistic Regression': {
-                'model': LogisticRegression(random_state=42, max_iter=1000),
+                'model': LogisticRegression(random_state=42, max_iter=2000),
                 'params': {
-                    'C': [0.1, 1, 10, 100],
-                    'solver': ['liblinear', 'lbfgs']
-                }
-            },
-            'SVM': {
-                'model': SVC(random_state=42, probability=True),
-                'params': {
-                    'C': [0.1, 1, 10],
-                    'kernel': ['rbf', 'linear'],
-                    'gamma': ['scale', 'auto']
-                }
-            },
-            'KNN': {
-                'model': KNeighborsClassifier(),
-                'params': {
-                    'n_neighbors': [3, 5, 7, 9],
-                    'weights': ['uniform', 'distance'],
-                    'metric': ['euclidean', 'manhattan']
-                }
-            },
-            'Decision Tree': {
-                'model': DecisionTreeClassifier(random_state=42),
-                'params': {
-                    'max_depth': [5, 10, 15, None],
-                    'min_samples_split': [2, 5, 10],
-                    'criterion': ['gini', 'entropy']
-                }
-            },
-            'Gradient Boosting': {
-                'model': GradientBoostingClassifier(random_state=42),
-                'params': {
-                    'n_estimators': [50, 100, 150],
-                    'learning_rate': [0.1, 0.2, 0.3],
-                    'max_depth': [3, 5, 7]
-                }
-            },
-            'Extra Trees': {
-                'model': ExtraTreesClassifier(random_state=42, n_jobs=1),
-                'params': {
-                    'n_estimators': [50, 100, 150],
-                    'max_depth': [10, 15, None],
-                    'min_samples_split': [2, 5]
+                    'C': [0.01, 0.1, 1, 10, 100],
+                    'solver': ['liblinear', 'lbfgs', 'saga'],
+                    'penalty': ['l1', 'l2'],
+                    'class_weight': [None, 'balanced']
                 }
             }
         }
@@ -159,7 +128,7 @@ class NAFLDMLPipeline:
             print(f"\nTraining {name}...")
             
             # Determine if scaling is needed
-            if name in ['Logistic Regression', 'SVM', 'KNN']:
+            if name == 'Logistic Regression':
                 X_train_model = self.X_train_scaled
                 X_test_model = self.X_test_scaled
             else:
@@ -312,7 +281,7 @@ class NAFLDMLPipeline:
             self.shap_explainer = shap.TreeExplainer(self.best_model)
             self.shap_values = self.shap_explainer.shap_values(X_test_model)
         else:
-            # Use KernelExplainer for other models (slower but works for all)
+            # Use KernelExplainer for Logistic Regression
             self.shap_explainer = shap.KernelExplainer(
                 self.best_model.predict_proba, 
                 shap.sample(X_train_model, 100)
