@@ -77,34 +77,54 @@
 <!-- Performance Metrics Charts -->
 <div class="row mb-4">
     <div class="col-md-3">
-        <div class="card text-center">
+        <div class="card text-center border-primary">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Accuracy</h5>
+            </div>
             <div class="card-body">
                 <h2 class="text-primary">{{ "%.1f"|format(model_comparison.iloc[0]['Accuracy'] * 100) }}%</h2>
-                <p class="card-text">Best Accuracy</p>
+                <div class="progress">
+                    <div class="progress-bar bg-primary" style="width: {{ model_comparison.iloc[0]['Accuracy'] * 100 }}%"></div>
+                </div>
             </div>
         </div>
     </div>
     <div class="col-md-3">
-        <div class="card text-center">
+        <div class="card text-center border-success">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Precision</h5>
+            </div>
             <div class="card-body">
                 <h2 class="text-success">{{ "%.1f"|format(model_comparison.iloc[0]['Precision'] * 100) }}%</h2>
-                <p class="card-text">Best Precision</p>
+                <div class="progress">
+                    <div class="progress-bar bg-success" style="width: {{ model_comparison.iloc[0]['Precision'] * 100 }}%"></div>
+                </div>
             </div>
         </div>
     </div>
     <div class="col-md-3">
-        <div class="card text-center">
+        <div class="card text-center border-info">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Recall</h5>
+            </div>
             <div class="card-body">
                 <h2 class="text-info">{{ "%.1f"|format(model_comparison.iloc[0]['Recall'] * 100) }}%</h2>
-                <p class="card-text">Best Recall</p>
+                <div class="progress">
+                    <div class="progress-bar bg-info" style="width: {{ model_comparison.iloc[0]['Recall'] * 100 }}%"></div>
+                </div>
             </div>
         </div>
     </div>
     <div class="col-md-3">
-        <div class="card text-center">
+        <div class="card text-center border-warning">
+            <div class="card-header bg-warning text-white">
+                <h5 class="mb-0">F1-Score</h5>
+            </div>
             <div class="card-body">
                 <h2 class="text-warning">{{ "%.1f"|format(model_comparison.iloc[0]['F1-Score'] * 100) }}%</h2>
-                <p class="card-text">Best F1-Score</p>
+                <div class="progress">
+                    <div class="progress-bar bg-warning" style="width: {{ model_comparison.iloc[0]['F1-Score'] * 100 }}%"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -203,9 +223,6 @@
                 <i class="fas fa-chart-line fa-4x text-muted mb-3"></i>
                 <h4>No Performance Data Available</h4>
                 <p class="text-muted">Train models first to see performance analysis.</p>
-                <a href="{{ url_for('upload_data') }}" class="btn btn-primary">
-                    <i class="fas fa-upload"></i> Upload Data & Train Models
-                </a>
             </div>
         </div>
     </div>

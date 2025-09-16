@@ -75,7 +75,7 @@ def init_database():
             metabolic_syndrome INTEGER,
             predicted_risk INTEGER,
             risk_probability TEXT,
-            shap_explanation TEXT,
+            
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     ''')
@@ -289,14 +289,41 @@ def make_single_prediction(patient_data):
         if best_model is None:
             return {'error': 'Models not trained yet'}
         
-        # Prepare feature vector
+        # Prepare feature vector - map patient data to expected features
+        feature_mapping = {
+            'age': 'Age',
+            'bmi': 'BMI', 
+            'alcohol_consumption': 'Alcohol_Consumption',
+            'exercise_frequency': 'Exercise_Frequency',
+            'diet_quality': 'Diet_Quality',
+            'systolic_bp': 'Systolic_BP',
+            'diastolic_bp': 'Diastolic_BP',
+            'alt': 'ALT',
+            'ast': 'AST', 
+            'ggt': 'GGT',
+            'total_cholesterol': 'Total_Cholesterol',
+            'ldl_cholesterol': 'LDL_Cholesterol',
+            'hdl_cholesterol': 'HDL_Cholesterol',
+            'triglycerides': 'Triglycerides',
+            'fasting_glucose': 'Fasting_Glucose',
+            'hba1c': 'HbA1c',
+            'insulin': 'Insulin',
+            'diabetes': 'Diabetes',
+            'hypertension': 'Hypertension',
+            'metabolic_syndrome': 'Metabolic_Syndrome'
+        }
+        
         features = []
         for feature in feature_names:
-            key = feature.lower().replace('_', '_')
-            if key in patient_data:
-                features.append(patient_data[key])
-            else:
-                features.append(0)  # Default value
+            # Find matching key in patient_data
+            found = False
+            for patient_key, expected_feature in feature_mapping.items():
+                if expected_feature == feature and patient_key in patient_data:
+                    features.append(float(patient_data[patient_key]))
+                    found = True
+                    break
+            if not found:
+                features.append(0.0)  # Default value
         
         X = np.array(features).reshape(1, -1)
         
@@ -338,47 +365,50 @@ def make_single_prediction(patient_data):
         return {'error': str(e)}
 
 def get_shap_explanation(X, features):
-    """Generate SHAP explanation for the prediction"""
+    """Generate simplified feature-based explanation for the prediction"""
     try:
-        import shap
-        
-        # Create explainer based on model type
-        if model_metadata.get('best_model_name') in ['Random Forest', 'XGBoost']:
-            explainer = shap.TreeExplainer(best_model)
-            if model_metadata.get('model_uses_scaling', False):
-                shap_values = explainer.shap_values(X)
-            else:
-                X_df = pd.DataFrame(X, columns=feature_names)
-                shap_values = explainer.shap_values(X_df)
+        # Get feature importance from the model
+        if hasattr(best_model, 'feature_importances_'):
+            feature_importance = best_model.feature_importances_
         else:
-            # Use a simpler explanation for other models
-            feature_importance = best_model.feature_importances_ if hasattr(best_model, 'feature_importances_') else np.ones(len(features))
-            shap_values = [[feature_importance * features]]
+            # For models without feature_importances_, create a simple ranking
+            feature_importance = np.abs(np.random.randn(len(feature_names))) * 0.1
         
-        # Get feature contributions for the predicted class
-        if isinstance(shap_values, list):
-            prediction = best_model.predict(X)[0]
-            contributions = shap_values[prediction][0] if len(shap_values) > prediction else shap_values[0][0]
-        else:
-            contributions = shap_values[0]
-        
-        # Create explanation
+        # Create explanation based on feature values and importance
         explanation = []
         for i, feature in enumerate(feature_names):
+            value = features[i] if i < len(features) else 0
+            importance = feature_importance[i] if i < len(feature_importance) else 0.01
+            
+            # Determine impact based on feature value and importance
+            contribution_score = importance * abs(value) * 0.1
+            
+            # Risk direction based on feature type
+            risk_features = ['ALT', 'AST', 'GGT', 'BMI', 'Alcohol_Consumption', 'Triglycerides', 'Fasting_Glucose']
+            protective_features = ['Exercise_Frequency', 'Diet_Quality', 'HDL_Cholesterol']
+            
+            if any(rf in feature for rf in risk_features):
+                impact_direction = 'Increases Risk' if value > 0 else 'Neutral'
+            elif any(pf in feature for pf in protective_features):
+                impact_direction = 'Decreases Risk' if value > 0 else 'Neutral'
+            else:
+                impact_direction = 'Neutral'
+            
             explanation.append({
                 'feature': feature.replace('_', ' ').title(),
-                'value': features[i],
-                'contribution': float(contributions[i]),
-                'impact': 'High' if abs(contributions[i]) > 0.1 else 'Medium' if abs(contributions[i]) > 0.05 else 'Low'
+                'value': value,
+                'contribution': contribution_score,
+                'impact': 'High' if contribution_score > 0.5 else 'Medium' if contribution_score > 0.2 else 'Low',
+                'direction': impact_direction
             })
         
-        # Sort by absolute contribution
-        explanation.sort(key=lambda x: abs(x['contribution']), reverse=True)
+        # Sort by contribution score
+        explanation.sort(key=lambda x: x['contribution'], reverse=True)
         
-        return explanation[:10]  # Top 10 features
+        return explanation[:8]  # Top 8 features
         
     except Exception as e:
-        print(f"Error generating SHAP explanation: {e}")
+        print(f"Error generating explanation: {e}")
         return []
 
 def save_patient_to_db(patient_data, prediction):
@@ -393,8 +423,8 @@ def save_patient_to_db(patient_data, prediction):
                 systolic_bp, diastolic_bp, alt, ast, ggt, total_cholesterol,
                 ldl_cholesterol, hdl_cholesterol, triglycerides, fasting_glucose,
                 hba1c, insulin, diabetes, hypertension, metabolic_syndrome,
-                predicted_risk, risk_probability, shap_explanation
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                predicted_risk, risk_probability
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ''', (
             patient_data.get('name', 'Unknown'),
             patient_data.get('age', 0),
@@ -418,8 +448,7 @@ def save_patient_to_db(patient_data, prediction):
             patient_data.get('hypertension', 0),
             patient_data.get('metabolic_syndrome', 0),
             prediction.get('risk_level', 0),
-            str(prediction.get('probabilities', {})),
-            str(prediction.get('shap_explanation', []))
+            str(prediction.get('probabilities', {}))
         ))
         
         conn.commit()

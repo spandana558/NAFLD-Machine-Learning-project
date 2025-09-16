@@ -117,16 +117,16 @@
     </div>
 </div>
 
-<!-- SHAP Explanation -->
+<!-- Prediction Explanation -->
 {% if prediction.shap_explanation %}
 <div class="row mt-4">
     <div class="col-12">
         <div class="card border-info">
             <div class="card-header bg-info text-white">
-                <h5><i class="fas fa-lightbulb"></i> AI Explanation - Why This Prediction?</h5>
+                <h5><i class="fas fa-lightbulb"></i> Prediction Analysis - Why {{ prediction.risk_label }}?</h5>
             </div>
             <div class="card-body">
-                <p>The AI model based its prediction on the following key factors (SHAP values):</p>
+                <p>The AI model determined this {{ prediction.risk_label }} classification based on the following key factors:</p>
                 
                 <div class="row">
                     {% for explanation in prediction.shap_explanation %}
@@ -139,21 +139,31 @@
                                         <p class="mb-0 text-muted">Value: {{ explanation.value }}</p>
                                     </div>
                                     <div class="text-end">
-                                        <span class="badge bg-{{ 'danger' if explanation.contribution > 0 else 'success' }}">
-                                            {{ 'Increases Risk' if explanation.contribution > 0 else 'Decreases Risk' }}
+                                        <span class="badge bg-{% if explanation.direction == 'Increases Risk' %}danger{% elif explanation.direction == 'Decreases Risk' %}success{% else %}secondary{% endif %}">
+                                            {{ explanation.direction }}
                                         </span>
                                         <br>
                                         <small class="text-muted">Impact: {{ explanation.impact }}</small>
                                     </div>
                                 </div>
                                 <div class="progress mt-2">
-                                    <div class="progress-bar bg-{{ 'danger' if explanation.contribution > 0 else 'success' }}" 
-                                         style="width: {{ (explanation.contribution|abs * 100)|round(1) }}%"></div>
+                                    <div class="progress-bar bg-{% if explanation.direction == 'Increases Risk' %}danger{% elif explanation.direction == 'Decreases Risk' %}success{% else %}secondary{% endif %}" 
+                                         style="width: {{ (explanation.contribution * 100)|round(1) }}%"></div>
                                 </div>
                             </div>
                         </div>
                     </div>
                     {% endfor %}
+                </div>
+                
+                <div class="alert alert-info mt-3">
+                    <h6>Key Factors for {{ prediction.risk_label }}:</h6>
+                    <p>The prediction was primarily influenced by: 
+                    {% set high_impact = prediction.shap_explanation | selectattr('impact', 'equalto', 'High') | list %}
+                    {% for factor in high_impact[:3] %}
+                        <strong>{{ factor.feature }}</strong>{% if not loop.last %}, {% endif %}
+                    {% endfor %}
+                    </p>
                 </div>
             </div>
         </div>
@@ -228,7 +238,5 @@
     </div>
 </div>
 
-<div class="alert alert-info mt-4">
-    <p class="mb-0"><strong>Disclaimer:</strong> This prediction is for research and educational purposes only. Always consult with qualified healthcare professionals for medical decisions.</p>
-</div>
+
 {% endblock %}

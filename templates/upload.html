@@ -29,29 +29,6 @@
                         <i class="fas fa-upload"></i> Upload Dataset
                     </button>
                 </form>
-                
-                <div class="mt-4">
-                    <h6>Expected Dataset Format:</h6>
-                    <div class="table-responsive">
-                        <table class="table table-sm table-striped">
-                            <thead>
-                                <tr>
-                                    <th>Column Name</th>
-                                    <th>Description</th>
-                                    <th>Type</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr><td>Age</td><td>Patient age in years</td><td>Integer</td></tr>
-                                <tr><td>BMI</td><td>Body Mass Index</td><td>Float</td></tr>
-                                <tr><td>Alcohol_Consumption</td><td>Alcohol units per week</td><td>Float</td></tr>
-                                <tr><td>Exercise_Frequency</td><td>Exercise hours per week</td><td>Float</td></tr>
-                                <tr><td>Diet_Quality</td><td>Diet quality score (1-10)</td><td>Float</td></tr>
-                                <tr><td>NAFLD_Risk</td><td>Target variable (0=Low, 1=Medium, 2=High)</td><td>Integer</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
             </div>
         </div>
     </div>
@@ -138,9 +115,9 @@
                 <h5><i class="fas fa-cogs"></i> Model Training</h5>
             </div>
             <div class="card-body">
-                <p>Dataset loaded successfully! Click the button below to train ML models.</p>
+                <p>Dataset loaded successfully! Click the button below to train and test the models.</p>
                 <button type="button" class="btn btn-warning btn-lg" onclick="trainModels()">
-                    <i class="fas fa-play"></i> Train Models
+                    <i class="fas fa-play"></i> Train & Test
                 </button>
             </div>
         </div>
