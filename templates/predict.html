@@ -1,229 +1,228 @@
+
 {% extends "base.html" %}
 
 {% block title %}Prediction Results - NAFLD ML Framework{% endblock %}
 
 {% block content %}
-{% if source == 'manual' and prediction %}
-    <!-- Single Patient Prediction -->
-    <div class="row">
-        <div class="col-lg-12">
-            <h2><i class="fas fa-chart-line text-primary"></i> NAFLD Risk Prediction Results</h2>
-            <p class="lead">Risk assessment for {{ patient.name if patient.name else 'Patient' }}</p>
-        </div>
+<div class="row">
+    <div class="col-lg-12">
+        <h2><i class="fas fa-chart-line text-primary"></i> NAFLD Risk Prediction Results</h2>
+        <p class="lead">Risk assessment for {{ patient.name if patient.name else 'Patient' }}</p>
     </div>
-    
-    <div class="row">
-        <!-- Main Prediction Result -->
-        <div class="col-md-6 mb-4">
-            <div class="card border-{{ prediction.risk_color }}">
-                <div class="card-header bg-{{ prediction.risk_color }} text-white">
-                    <h4 class="mb-0">
-                        <i class="fas fa-heartbeat"></i> Risk Level: {{ prediction.risk_label }}
-                    </h4>
-                </div>
-                <div class="card-body">
-                    <div class="text-center">
-                        <div class="display-1 text-{{ prediction.risk_color }} mb-3">
-                            {% if prediction.risk_level == 0 %}
-                                <i class="fas fa-check-circle"></i>
-                            {% elif prediction.risk_level == 1 %}
-                                <i class="fas fa-exclamation-triangle"></i>
-                            {% else %}
-                                <i class="fas fa-exclamation-circle"></i>
-                            {% endif %}
-                        </div>
-                        <h3 class="text-{{ prediction.risk_color }}">{{ prediction.risk_label }}</h3>
-                        <p class="lead">Confidence: {{ prediction.confidence }}%</p>
-                    </div>
-                    
-                    <!-- Risk Probability Breakdown -->
-                    <h6 class="mt-4">Probability Breakdown:</h6>
-                    <div class="mb-2">
-                        <div class="d-flex justify-content-between">
-                            <span>Low Risk</span>
-                            <span>{{ prediction.probabilities['Low Risk'] }}%</span>
-                        </div>
-                        <div class="progress">
-                            <div class="progress-bar bg-success" style="width: {{ prediction.probabilities['Low Risk'] }}%"></div>
-                        </div>
-                    </div>
-                    <div class="mb-2">
-                        <div class="d-flex justify-content-between">
-                            <span>Medium Risk</span>
-                            <span>{{ prediction.probabilities['Medium Risk'] }}%</span>
-                        </div>
-                        <div class="progress">
-                            <div class="progress-bar bg-warning" style="width: {{ prediction.probabilities['Medium Risk'] }}%"></div>
-                        </div>
-                    </div>
-                    <div class="mb-2">
-                        <div class="d-flex justify-content-between">
-                            <span>High Risk</span>
-                            <span>{{ prediction.probabilities['High Risk'] }}%</span>
-                        </div>
-                        <div class="progress">
-                            <div class="progress-bar bg-danger" style="width: {{ prediction.probabilities['High Risk'] }}%"></div>
-                        </div>
-                    </div>
-                </div>
+</div>
+
+{% if prediction.error %}
+<div class="alert alert-danger">
+    <h5><i class="fas fa-exclamation-triangle"></i> Error</h5>
+    <p>{{ prediction.error }}</p>
+    <a href="{{ url_for('upload_data') }}" class="btn btn-warning">Train Models First</a>
+</div>
+{% else %}
+
+<div class="row">
+    <!-- Main Prediction Result -->
+    <div class="col-md-6 mb-4">
+        <div class="card border-{{ prediction.risk_color }}">
+            <div class="card-header bg-{{ prediction.risk_color }} text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-heartbeat"></i> Risk Level: {{ prediction.risk_label }}
+                </h4>
             </div>
-        </div>
-        
-        <!-- Patient Information -->
-        <div class="col-md-6 mb-4">
-            <div class="card">
-                <div class="card-header">
-                    <h5><i class="fas fa-user"></i> Patient Information</h5>
-                </div>
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-sm-6">
-                            <p><strong>Name:</strong> {{ patient.name if patient.name else 'N/A' }}</p>
-                            <p><strong>Age:</strong> {{ patient.age }} years</p>
-                            <p><strong>BMI:</strong> {{ patient.bmi }}</p>
-                            <p><strong>Exercise:</strong> {{ patient.exercise_frequency }} hours/week</p>
-                            <p><strong>Diet Quality:</strong> {{ patient.diet_quality }}/10</p>
-                        </div>
-                        <div class="col-sm-6">
-                            <p><strong>Alcohol:</strong> {{ patient.alcohol_consumption }} units/week</p>
-                            <p><strong>ALT:</strong> {{ patient.alt }} U/L</p>
-                            <p><strong>AST:</strong> {{ patient.ast }} U/L</p>
-                            <p><strong>Total Cholesterol:</strong> {{ patient.total_cholesterol }} mg/dL</p>
-                            <p><strong>Fasting Glucose:</strong> {{ patient.fasting_glucose }} mg/dL</p>
-                        </div>
+            <div class="card-body">
+                <div class="text-center">
+                    <div class="display-1 text-{{ prediction.risk_color }} mb-3">
+                        {% if prediction.risk_level == 0 %}
+                            <i class="fas fa-check-circle"></i>
+                        {% elif prediction.risk_level == 1 %}
+                            <i class="fas fa-exclamation-triangle"></i>
+                        {% else %}
+                            <i class="fas fa-exclamation-circle"></i>
+                        {% endif %}
                     </div>
-                    
-                    <div class="mt-3">
-                        <h6>Clinical Conditions:</h6>
-                        <span class="badge bg-{{ 'danger' if patient.diabetes else 'secondary' }}">
-                            {{ 'Diabetes' if patient.diabetes else 'No Diabetes' }}
-                        </span>
-                        <span class="badge bg-{{ 'danger' if patient.hypertension else 'secondary' }}">
-                            {{ 'Hypertension' if patient.hypertension else 'No Hypertension' }}
-                        </span>
-                        <span class="badge bg-{{ 'warning' if patient.metabolic_syndrome else 'secondary' }}">
-                            {{ 'Metabolic Syndrome' if patient.metabolic_syndrome else 'No Metabolic Syndrome' }}
-                        </span>
+                    <h3 class="text-{{ prediction.risk_color }}">{{ prediction.risk_label }}</h3>
+                    <p class="lead">Confidence: {{ prediction.confidence }}%</p>
+                </div>
+                
+                <!-- Risk Probability Breakdown -->
+                <h6 class="mt-4">Probability Breakdown:</h6>
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between">
+                        <span>Low Risk</span>
+                        <span>{{ prediction.probabilities['Low Risk'] }}%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-success" style="width: {{ prediction.probabilities['Low Risk'] }}%"></div>
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between">
+                        <span>Medium Risk</span>
+                        <span>{{ prediction.probabilities['Medium Risk'] }}%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-warning" style="width: {{ prediction.probabilities['Medium Risk'] }}%"></div>
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between">
+                        <span>High Risk</span>
+                        <span>{{ prediction.probabilities['High Risk'] }}%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-danger" style="width: {{ prediction.probabilities['High Risk'] }}%"></div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
     
-    <!-- Recommendations -->
-    <div class="row mt-4">
-        <div class="col-12">
-            <div class="card border-info">
-                <div class="card-header bg-info text-white">
-                    <h5><i class="fas fa-lightbulb"></i> Recommendations</h5>
-                </div>
-                <div class="card-body">
-                    {% if prediction.risk_level == 0 %}
-                        <div class="alert alert-success">
-                            <h6>Low Risk - Great News!</h6>
-                            <p>Continue your current healthy lifestyle. Regular monitoring and maintaining good diet and exercise habits will help keep your risk low.</p>
-                        </div>
-                    {% elif prediction.risk_level == 1 %}
-                        <div class="alert alert-warning">
-                            <h6>Medium Risk - Take Action</h6>
-                            <p>Consider lifestyle modifications: increase physical activity, improve diet quality, and consider consulting with a healthcare provider for further evaluation.</p>
-                        </div>
-                    {% else %}
-                        <div class="alert alert-danger">
-                            <h6>High Risk - Immediate Attention Needed</h6>
-                            <p>Strong recommendation to consult with a hepatologist or gastroenterologist. Immediate lifestyle changes and medical evaluation are advised.</p>
-                        </div>
-                    {% endif %}
-                    
-                    <div class="row">
-                        <div class="col-md-6">
-                            <h6>Lifestyle Recommendations:</h6>
-                            <ul>
-                                <li>Maintain a balanced, low-fat diet</li>
-                                <li>Regular aerobic exercise (150+ min/week)</li>
-                                <li>Limit alcohol consumption</li>
-                                <li>Monitor blood sugar and lipid levels</li>
-                            </ul>
-                        </div>
-                        <div class="col-md-6">
-                            <h6>Medical Follow-up:</h6>
-                            <ul>
-                                <li>Regular liver function tests</li>
-                                <li>Annual metabolic panel</li>
-                                <li>Blood pressure monitoring</li>
-                                <li>Diabetes screening if applicable</li>
-                            </ul>
-                        </div>
+    <!-- Patient Information -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-user"></i> Patient Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-6">
+                        <p><strong>Name:</strong> {{ patient.name if patient.name else 'N/A' }}</p>
+                        <p><strong>Age:</strong> {{ patient.age }} years</p>
+                        <p><strong>BMI:</strong> {{ patient.bmi }}</p>
+                        <p><strong>Exercise:</strong> {{ patient.exercise_frequency }} hours/week</p>
+                        <p><strong>Diet Quality:</strong> {{ patient.diet_quality }}/10</p>
                     </div>
+                    <div class="col-sm-6">
+                        <p><strong>Alcohol:</strong> {{ patient.alcohol_consumption }} units/week</p>
+                        <p><strong>ALT:</strong> {{ patient.alt }} U/L</p>
+                        <p><strong>AST:</strong> {{ patient.ast }} U/L</p>
+                        <p><strong>Total Cholesterol:</strong> {{ patient.total_cholesterol }} mg/dL</p>
+                        <p><strong>Fasting Glucose:</strong> {{ patient.fasting_glucose }} mg/dL</p>
+                    </div>
+                </div>
+                
+                <div class="mt-3">
+                    <h6>Clinical Conditions:</h6>
+                    <span class="badge bg-{{ 'danger' if patient.diabetes else 'secondary' }}">
+                        {{ 'Diabetes' if patient.diabetes else 'No Diabetes' }}
+                    </span>
+                    <span class="badge bg-{{ 'danger' if patient.hypertension else 'secondary' }}">
+                        {{ 'Hypertension' if patient.hypertension else 'No Hypertension' }}
+                    </span>
+                    <span class="badge bg-{{ 'warning' if patient.metabolic_syndrome else 'secondary' }}">
+                        {{ 'Metabolic Syndrome' if patient.metabolic_syndrome else 'No Metabolic Syndrome' }}
+                    </span>
                 </div>
             </div>
         </div>
     </div>
-    
-{% elif source == 'csv' and predictions %}
-    <!-- Batch Predictions -->
-    <div class="row">
-        <div class="col-lg-12">
-            <h2><i class="fas fa-chart-bar text-primary"></i> Batch Prediction Results</h2>
-            <p class="lead">NAFLD risk predictions for {{ predictions|length }} patients</p>
-        </div>
-    </div>
-    
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-body">
-                    <div class="table-responsive">
-                        <table class="table table-striped">
-                            <thead>
-                                <tr>
-                                    <th>Patient ID</th>
-                                    <th>Age</th>
-                                    <th>BMI</th>
-                                    <th>Risk Level</th>
-                                    <th>Confidence</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for pred in predictions %}
-                                <tr>
-                                    <td>{{ pred.patient_id }}</td>
-                                    <td>{{ pred.data.Age if pred.data.Age else 'N/A' }}</td>
-                                    <td>{{ pred.data.BMI if pred.data.BMI else 'N/A' }}</td>
-                                    <td>
-                                        <span class="badge bg-{{ pred.prediction.risk_color }}">
-                                            {{ pred.prediction.risk_label }}
+</div>
+
+<!-- SHAP Explanation -->
+{% if prediction.shap_explanation %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card border-info">
+            <div class="card-header bg-info text-white">
+                <h5><i class="fas fa-lightbulb"></i> AI Explanation - Why This Prediction?</h5>
+            </div>
+            <div class="card-body">
+                <p>The AI model based its prediction on the following key factors (SHAP values):</p>
+                
+                <div class="row">
+                    {% for explanation in prediction.shap_explanation %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">{{ explanation.feature }}</h6>
+                                        <p class="mb-0 text-muted">Value: {{ explanation.value }}</p>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge bg-{{ 'danger' if explanation.contribution > 0 else 'success' }}">
+                                            {{ 'Increases Risk' if explanation.contribution > 0 else 'Decreases Risk' }}
                                         </span>
-                                    </td>
-                                    <td>{{ pred.prediction.confidence }}%</td>
-                                    <td>
-                                        <button class="btn btn-sm btn-info" onclick="viewDetails({{ pred.patient_id }})">
-                                            <i class="fas fa-eye"></i> Details
-                                        </button>
-                                    </td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
+                                        <br>
+                                        <small class="text-muted">Impact: {{ explanation.impact }}</small>
+                                    </div>
+                                </div>
+                                <div class="progress mt-2">
+                                    <div class="progress-bar bg-{{ 'danger' if explanation.contribution > 0 else 'success' }}" 
+                                         style="width: {{ (explanation.contribution|abs * 100)|round(1) }}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Recommendations -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card border-info">
+            <div class="card-header bg-info text-white">
+                <h5><i class="fas fa-lightbulb"></i> Recommendations</h5>
+            </div>
+            <div class="card-body">
+                {% if prediction.risk_level == 0 %}
+                    <div class="alert alert-success">
+                        <h6>Low Risk - Great News!</h6>
+                        <p>Continue your current healthy lifestyle. Regular monitoring and maintaining good diet and exercise habits will help keep your risk low.</p>
+                    </div>
+                {% elif prediction.risk_level == 1 %}
+                    <div class="alert alert-warning">
+                        <h6>Medium Risk - Take Action</h6>
+                        <p>Consider lifestyle modifications: increase physical activity, improve diet quality, and consider consulting with a healthcare provider for further evaluation.</p>
+                    </div>
+                {% else %}
+                    <div class="alert alert-danger">
+                        <h6>High Risk - Immediate Attention Needed</h6>
+                        <p>Strong recommendation to consult with a hepatologist or gastroenterologist. Immediate lifestyle changes and medical evaluation are advised.</p>
+                    </div>
+                {% endif %}
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Lifestyle Recommendations:</h6>
+                        <ul>
+                            <li>Maintain a balanced, low-fat diet</li>
+                            <li>Regular aerobic exercise (150+ min/week)</li>
+                            <li>Limit alcohol consumption</li>
+                            <li>Monitor blood sugar and lipid levels</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Medical Follow-up:</h6>
+                        <ul>
+                            <li>Regular liver function tests</li>
+                            <li>Annual metabolic panel</li>
+                            <li>Blood pressure monitoring</li>
+                            <li>Diabetes screening if applicable</li>
+                        </ul>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+</div>
 {% endif %}
 
 <div class="row mt-4">
     <div class="col-12">
         <div class="text-center">
-            <a href="{{ url_for('upload_data') }}" class="btn btn-primary me-2">
+            <a href="{{ url_for('prediction') }}" class="btn btn-primary me-2">
                 <i class="fas fa-plus"></i> New Prediction
             </a>
             <a href="{{ url_for('dashboard') }}" class="btn btn-info me-2">
                 <i class="fas fa-chart-bar"></i> View Dashboard
             </a>
-            <a href="{{ url_for('explain') }}" class="btn btn-warning">
-                <i class="fas fa-lightbulb"></i> View Explanations
+            <a href="{{ url_for('performance') }}" class="btn btn-warning">
+                <i class="fas fa-chart-line"></i> Performance Analysis
             </a>
         </div>
     </div>

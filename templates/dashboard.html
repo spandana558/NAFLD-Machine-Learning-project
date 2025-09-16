@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block title %}Dashboard - NAFLD ML Framework{% endblock %}
@@ -5,8 +6,8 @@
 {% block content %}
 <div class="row">
     <div class="col-lg-12">
-        <h2><i class="fas fa-chart-bar text-primary"></i> NAFLD ML Dashboard</h2>
-        <p class="lead">Model performance, patient statistics, and system overview</p>
+        <h2><i class="fas fa-tachometer-alt text-primary"></i> Dashboard</h2>
+        <p class="lead">Overview of NAFLD risk predictions and system status</p>
     </div>
 </div>
 
@@ -16,86 +17,44 @@
         <div class="card bg-primary text-white">
             <div class="card-body text-center">
                 <i class="fas fa-users fa-2x mb-2"></i>
-                <h4>{{ stats.total_patients }}</h4>
+                <h3>{{ stats.total_patients }}</h3>
                 <p class="mb-0">Total Patients</p>
             </div>
         </div>
     </div>
+    
     <div class="col-md-3">
         <div class="card bg-success text-white">
             <div class="card-body text-center">
                 <i class="fas fa-check-circle fa-2x mb-2"></i>
-                <h4>{{ stats.risk_distribution['Low Risk']['count'] if 'Low Risk' in stats.risk_distribution else 0 }}</h4>
+                <h3>{{ stats.risk_distribution.get('Low Risk', {}).get('count', 0) }}</h3>
                 <p class="mb-0">Low Risk</p>
             </div>
         </div>
     </div>
+    
     <div class="col-md-3">
         <div class="card bg-warning text-white">
             <div class="card-body text-center">
                 <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
-                <h4>{{ stats.risk_distribution['Medium Risk']['count'] if 'Medium Risk' in stats.risk_distribution else 0 }}</h4>
+                <h3>{{ stats.risk_distribution.get('Medium Risk', {}).get('count', 0) }}</h3>
                 <p class="mb-0">Medium Risk</p>
             </div>
         </div>
     </div>
+    
     <div class="col-md-3">
         <div class="card bg-danger text-white">
             <div class="card-body text-center">
                 <i class="fas fa-exclamation-circle fa-2x mb-2"></i>
-                <h4>{{ stats.risk_distribution['High Risk']['count'] if 'High Risk' in stats.risk_distribution else 0 }}</h4>
+                <h3>{{ stats.risk_distribution.get('High Risk', {}).get('count', 0) }}</h3>
                 <p class="mb-0">High Risk</p>
             </div>
         </div>
     </div>
 </div>
 
-{% if model_comparison is not none %}
-<!-- Model Comparison -->
-<div class="row mb-4">
-    <div class="col-12">
-        <div class="card">
-            <div class="card-header">
-                <h5><i class="fas fa-trophy"></i> ML Model Performance Comparison</h5>
-            </div>
-            <div class="card-body">
-                <div class="table-responsive">
-                    <table class="table table-striped">
-                        <thead>
-                            <tr>
-                                <th>Model</th>
-                                <th>Accuracy</th>
-                                <th>Precision</th>
-                                <th>Recall</th>
-                                <th>F1-Score</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for _, row in model_comparison.iterrows() %}
-                            <tr class="{{ 'table-success' if loop.index0 == 0 else '' }}">
-                                <td>
-                                    {{ row['Model'] }}
-                                    {% if loop.index0 == 0 %}
-                                        <i class="fas fa-crown text-warning ms-2" title="Best Model"></i>
-                                    {% endif %}
-                                </td>
-                                <td>{{ "%.3f" | format(row['Accuracy']) }}</td>
-                                <td>{{ "%.3f" | format(row['Precision']) }}</td>
-                                <td>{{ "%.3f" | format(row['Recall']) }}</td>
-                                <td>{{ "%.3f" | format(row['F1-Score']) }}</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-{% endif %}
-
 <!-- Risk Distribution Chart -->
-{% if stats.total_patients > 0 %}
 <div class="row mb-4">
     <div class="col-md-6">
         <div class="card">
@@ -103,7 +62,22 @@
                 <h5><i class="fas fa-chart-pie"></i> Risk Distribution</h5>
             </div>
             <div class="card-body">
-                <canvas id="riskChart" width="400" height="200"></canvas>
+                {% if stats.total_patients > 0 %}
+                    {% for risk_level, data in stats.risk_distribution.items() %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>{{ risk_level }}</span>
+                            <span>{{ data.percentage }}%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-{% if risk_level == 'Low Risk' %}success{% elif risk_level == 'Medium Risk' %}warning{% else %}danger{% endif %}" 
+                                 style="width: {{ data.percentage }}%"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No data available</p>
+                {% endif %}
             </div>
         </div>
     </div>
@@ -111,31 +85,29 @@
     <div class="col-md-6">
         <div class="card">
             <div class="card-header">
-                <h5><i class="fas fa-chart-bar"></i> Risk Percentages</h5>
+                <h5><i class="fas fa-robot"></i> Model Status</h5>
             </div>
             <div class="card-body">
-                {% for risk_level, data in stats.risk_distribution.items() %}
-                <div class="mb-3">
-                    <div class="d-flex justify-content-between">
-                        <span>{{ risk_level }}</span>
-                        <span>{{ data.count }} ({{ data.percentage }}%)</span>
+                {% if model_scores %}
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle"></i> Models are trained and ready
                     </div>
-                    <div class="progress">
-                        {% if risk_level == 'Low Risk' %}
-                            <div class="progress-bar bg-success" style="width: {{ data.percentage }}%"></div>
-                        {% elif risk_level == 'Medium Risk' %}
-                            <div class="progress-bar bg-warning" style="width: {{ data.percentage }}%"></div>
-                        {% else %}
-                            <div class="progress-bar bg-danger" style="width: {{ data.percentage }}%"></div>
-                        {% endif %}
+                    <p><strong>Active Model:</strong> Best performing algorithm</p>
+                    <p><strong>Training Status:</strong> 
+                        <span class="badge bg-success">Complete</span>
+                    </p>
+                {% else %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i> No models trained
                     </div>
-                </div>
-                {% endfor %}
+                    <a href="{{ url_for('upload_data') }}" class="btn btn-primary">
+                        <i class="fas fa-upload"></i> Upload Data & Train
+                    </a>
+                {% endif %}
             </div>
         </div>
     </div>
 </div>
-{% endif %}
 
 <!-- Recent Predictions -->
 {% if stats.recent_predictions %}
@@ -143,36 +115,45 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header">
-                <h5><i class="fas fa-clock"></i> Recent Predictions</h5>
+                <h5><i class="fas fa-history"></i> Recent Predictions</h5>
             </div>
             <div class="card-body">
                 <div class="table-responsive">
-                    <table class="table table-sm">
+                    <table class="table table-striped">
                         <thead>
                             <tr>
                                 <th>Patient</th>
                                 <th>Age</th>
                                 <th>BMI</th>
                                 <th>Risk Level</th>
+                                <th>Key Markers</th>
                                 <th>Date</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {% for patient in stats.recent_predictions %}
+                            {% for prediction in stats.recent_predictions %}
                             <tr>
-                                <td>{{ patient.name or 'Patient ' + patient.id|string }}</td>
-                                <td>{{ patient.age }}</td>
-                                <td>{{ patient.bmi }}</td>
+                                <td>{{ prediction.name or ('Patient ' + prediction.id|string) }}</td>
+                                <td>{{ prediction.age }}</td>
+                                <td>{{ prediction.bmi }}</td>
                                 <td>
-                                    {% if patient.predicted_risk == 0 %}
+                                    {% if prediction.predicted_risk == 0 %}
                                         <span class="badge bg-success">Low Risk</span>
-                                    {% elif patient.predicted_risk == 1 %}
+                                    {% elif prediction.predicted_risk == 1 %}
                                         <span class="badge bg-warning">Medium Risk</span>
                                     {% else %}
                                         <span class="badge bg-danger">High Risk</span>
                                     {% endif %}
                                 </td>
-                                <td>{{ patient.created_at }}</td>
+                                <td>
+                                    <small>
+                                        ALT: {{ prediction.alt }}, 
+                                        Chol: {{ prediction.total_cholesterol }}
+                                    </small>
+                                </td>
+                                <td>
+                                    <small>{{ prediction.created_at }}</small>
+                                </td>
                             </tr>
                             {% endfor %}
                         </tbody>
@@ -184,21 +165,25 @@
 </div>
 {% endif %}
 
-<!-- Empty State -->
-{% if stats.total_patients == 0 %}
-<div class="row">
+<!-- Quick Actions -->
+<div class="row mt-4">
     <div class="col-12">
         <div class="card">
-            <div class="card-body text-center py-5">
-                <i class="fas fa-chart-bar fa-4x text-muted mb-3"></i>
-                <h4>No Data Available</h4>
-                <p class="text-muted">Start making predictions to see dashboard statistics and analytics.</p>
-                <a href="{{ url_for('upload_data') }}" class="btn btn-primary">
-                    <i class="fas fa-upload"></i> Upload Patient Data
+            <div class="card-header">
+                <h5><i class="fas fa-bolt"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body text-center">
+                <a href="{{ url_for('prediction') }}" class="btn btn-success me-2">
+                    <i class="fas fa-calculator"></i> New Prediction
+                </a>
+                <a href="{{ url_for('performance') }}" class="btn btn-info me-2">
+                    <i class="fas fa-chart-line"></i> Performance Analysis
+                </a>
+                <a href="{{ url_for('export_predictions') }}" class="btn btn-warning">
+                    <i class="fas fa-download"></i> Export Data
                 </a>
             </div>
         </div>
     </div>
 </div>
-{% endif %}
 {% endblock %}

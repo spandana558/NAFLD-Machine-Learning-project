@@ -1,0 +1,239 @@
+
+{% extends "base.html" %}
+
+{% block title %}Performance Analysis - NAFLD ML Framework{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-12">
+        <h2><i class="fas fa-chart-line text-primary"></i> Model Performance Analysis</h2>
+        <p class="lead">Comprehensive evaluation of machine learning algorithms</p>
+    </div>
+</div>
+
+{% if model_comparison is not none %}
+<!-- Model Comparison -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5><i class="fas fa-trophy"></i> Algorithm Comparison</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Model</th>
+                                <th>Accuracy</th>
+                                <th>Precision</th>
+                                <th>Recall</th>
+                                <th>F1-Score</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for index, row in model_comparison.iterrows() %}
+                            <tr{% if index == 0 %} class="table-success"{% endif %}>
+                                <td>
+                                    {% if index == 0 %}
+                                        <i class="fas fa-trophy text-warning"></i> 1st
+                                    {% elif index == 1 %}
+                                        <i class="fas fa-medal text-secondary"></i> 2nd
+                                    {% elif index == 2 %}
+                                        <i class="fas fa-medal text-warning"></i> 3rd
+                                    {% else %}
+                                        {{ index + 1 }}
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <strong>{{ row['Model'] }}</strong>
+                                    {% if index == 0 %}
+                                        <span class="badge bg-success ms-2">Best</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ "%.3f"|format(row['Accuracy']) }}</td>
+                                <td>{{ "%.3f"|format(row['Precision']) }}</td>
+                                <td>{{ "%.3f"|format(row['Recall']) }}</td>
+                                <td>{{ "%.3f"|format(row['F1-Score']) }}</td>
+                                <td>
+                                    {% if index == 0 %}
+                                        <span class="badge bg-success">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Trained</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Performance Metrics Charts -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h2 class="text-primary">{{ "%.1f"|format(model_comparison.iloc[0]['Accuracy'] * 100) }}%</h2>
+                <p class="card-text">Best Accuracy</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h2 class="text-success">{{ "%.1f"|format(model_comparison.iloc[0]['Precision'] * 100) }}%</h2>
+                <p class="card-text">Best Precision</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h2 class="text-info">{{ "%.1f"|format(model_comparison.iloc[0]['Recall'] * 100) }}%</h2>
+                <p class="card-text">Best Recall</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h2 class="text-warning">{{ "%.1f"|format(model_comparison.iloc[0]['F1-Score'] * 100) }}%</h2>
+                <p class="card-text">Best F1-Score</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Model Details -->
+<div class="row">
+    {% for index, row in model_comparison.iterrows() %}
+    <div class="col-md-4 mb-4">
+        <div class="card{% if index == 0 %} border-success{% endif %}">
+            <div class="card-header{% if index == 0 %} bg-success text-white{% endif %}">
+                <h6 class="mb-0">
+                    {{ row['Model'] }}
+                    {% if index == 0 %}
+                        <span class="badge bg-light text-success">BEST</span>
+                    {% endif %}
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <small class="text-muted">Accuracy</small>
+                        <h6>{{ "%.1f"|format(row['Accuracy'] * 100) }}%</h6>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted">F1-Score</small>
+                        <h6>{{ "%.1f"|format(row['F1-Score'] * 100) }}%</h6>
+                    </div>
+                </div>
+                <div class="progress-stacked mt-2">
+                    <div class="progress" role="progressbar" style="width: {{ row['Accuracy'] * 100 }}%">
+                        <div class="progress-bar bg-primary"></div>
+                    </div>
+                </div>
+                {% if index == 0 %}
+                <div class="mt-2">
+                    <small class="text-success">
+                        <i class="fas fa-check-circle"></i> Currently deployed for predictions
+                    </small>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Algorithm Descriptions -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-info-circle"></i> Algorithm Details</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Tree-Based Models:</h6>
+                        <ul>
+                            <li><strong>Random Forest:</strong> Ensemble of decision trees with voting</li>
+                            <li><strong>XGBoost:</strong> Gradient boosting with regularization</li>
+                        </ul>
+                        
+                        <h6>Linear Models:</h6>
+                        <ul>
+                            <li><strong>Logistic Regression:</strong> Linear probabilistic classifier</li>
+                            <li><strong>SVM:</strong> Support Vector Machine with RBF kernel</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Instance-Based Models:</h6>
+                        <ul>
+                            <li><strong>KNN:</strong> K-Nearest Neighbors classification</li>
+                        </ul>
+                        
+                        <h6>Evaluation Metrics:</h6>
+                        <ul>
+                            <li><strong>Accuracy:</strong> Overall correct predictions</li>
+                            <li><strong>Precision:</strong> Correct positive predictions</li>
+                            <li><strong>Recall:</strong> Ability to find all positives</li>
+                            <li><strong>F1-Score:</strong> Harmonic mean of precision and recall</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<!-- No Models Trained -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-chart-line fa-4x text-muted mb-3"></i>
+                <h4>No Performance Data Available</h4>
+                <p class="text-muted">Train models first to see performance analysis.</p>
+                <a href="{{ url_for('upload_data') }}" class="btn btn-primary">
+                    <i class="fas fa-upload"></i> Upload Data & Train Models
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Export Options -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-download"></i> Export Options</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <a href="{{ url_for('export_predictions') }}" class="btn btn-success w-100">
+                            <i class="fas fa-file-csv"></i> Export All Predictions
+                        </a>
+                    </div>
+                    <div class="col-md-6">
+                        <button class="btn btn-info w-100" onclick="window.print()">
+                            <i class="fas fa-print"></i> Print Performance Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

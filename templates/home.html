@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block title %}Home - NAFLD ML Framework{% endblock %}
@@ -8,8 +9,8 @@
         <div class="col-lg-8">
             <h1 class="display-4 fw-bold">NAFLD Risk Prediction</h1>
             <p class="lead">Non-Invasive Machine Learning Framework for Early Detection and Risk Prediction of Non-Alcoholic Fatty Liver Disease (NAFLD)</p>
-            <a href="{{ url_for('upload_data') }}" class="btn btn-light btn-lg">
-                <i class="fas fa-play"></i> Start Prediction
+            <a href="{{ url_for('login') }}" class="btn btn-light btn-lg">
+                <i class="fas fa-sign-in-alt"></i> Login to Start
             </a>
         </div>
         <div class="col-lg-4 text-center">
@@ -44,7 +45,7 @@
             <div class="card-body text-center">
                 <i class="fas fa-chart-line fa-3x text-info mb-3"></i>
                 <h5 class="card-title">Comprehensive Analysis</h5>
-                <p class="card-text">Risk stratification, patient comparison, model performance analysis, and personalized recommendations.</p>
+                <p class="card-text">Risk stratification, performance analysis, model comparison, and explainable AI with SHAP visualizations.</p>
             </div>
         </div>
     </div>
@@ -54,11 +55,11 @@
     <div class="col-md-6">
         <h3><i class="fas fa-flask text-primary"></i> How It Works</h3>
         <ol class="list-group list-group-numbered">
-            <li class="list-group-item">Upload patient data (CSV) or enter manually</li>
-            <li class="list-group-item">Advanced ML algorithms analyze biochemical and lifestyle factors</li>
-            <li class="list-group-item">Get risk prediction: Low / Medium / High</li>
-            <li class="list-group-item">View SHAP explanations for each prediction</li>
-            <li class="list-group-item">Compare patients and export detailed reports</li>
+            <li class="list-group-item">Login with admin credentials</li>
+            <li class="list-group-item">Upload training dataset (CSV format)</li>
+            <li class="list-group-item">Train multiple ML algorithms automatically</li>
+            <li class="list-group-item">Make predictions with detailed explanations</li>
+            <li class="list-group-item">Analyze performance and export results</li>
         </ol>
     </div>
     
@@ -90,5 +91,10 @@
 <div class="alert alert-info mt-4">
     <h5><i class="fas fa-info-circle"></i> Important Note</h5>
     <p class="mb-0">This tool is for research and educational purposes. Always consult with healthcare professionals for medical decisions. The predictions are based on machine learning models and should not replace clinical judgment.</p>
+</div>
+
+<div class="alert alert-warning mt-3">
+    <h5><i class="fas fa-key"></i> Demo Credentials</h5>
+    <p class="mb-0"><strong>Username:</strong> admin | <strong>Password:</strong> admin</p>
 </div>
 {% endblock %}
