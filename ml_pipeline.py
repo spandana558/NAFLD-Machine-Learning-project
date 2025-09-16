@@ -13,10 +13,11 @@ warnings.filterwarnings('ignore')
 from sklearn.model_selection import train_test_split, cross_val_score, GridSearchCV
 from sklearn.preprocessing import StandardScaler, LabelEncoder
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, classification_report, confusion_matrix
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier, ExtraTreesClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.svm import SVC
 from sklearn.neighbors import KNeighborsClassifier
+from sklearn.tree import DecisionTreeClassifier
 from xgboost import XGBClassifier
 
 import matplotlib.pyplot as plt
@@ -43,41 +44,69 @@ class NAFLDMLPipeline:
         self.y_train = None
         self.y_test = None
         
-        # Define models to train
-        # Simplified model configs for reliable training in constrained environments
+        # Define models to train with extensive comparison
         self.model_configs = {
             'Random Forest': {
                 'model': RandomForestClassifier(random_state=42, n_jobs=1),
                 'params': {
-                    'n_estimators': [50, 100],
-                    'max_depth': [10, None]
+                    'n_estimators': [50, 100, 150],
+                    'max_depth': [10, 15, None],
+                    'min_samples_split': [2, 5]
                 }
             },
             'XGBoost': {
                 'model': XGBClassifier(random_state=42, eval_metric='mlogloss', n_jobs=1, tree_method='hist'),
                 'params': {
-                    'n_estimators': [50, 100],
-                    'max_depth': [3, 6]
+                    'n_estimators': [50, 100, 150],
+                    'max_depth': [3, 6, 9],
+                    'learning_rate': [0.1, 0.2]
                 }
             },
             'Logistic Regression': {
                 'model': LogisticRegression(random_state=42, max_iter=1000),
                 'params': {
-                    'C': [0.1, 1, 10]
+                    'C': [0.1, 1, 10, 100],
+                    'solver': ['liblinear', 'lbfgs']
                 }
             },
             'SVM': {
                 'model': SVC(random_state=42, probability=True),
                 'params': {
-                    'C': [0.1, 1],
-                    'kernel': ['rbf']
+                    'C': [0.1, 1, 10],
+                    'kernel': ['rbf', 'linear'],
+                    'gamma': ['scale', 'auto']
                 }
             },
             'KNN': {
                 'model': KNeighborsClassifier(),
                 'params': {
-                    'n_neighbors': [3, 5],
-                    'weights': ['uniform', 'distance']
+                    'n_neighbors': [3, 5, 7, 9],
+                    'weights': ['uniform', 'distance'],
+                    'metric': ['euclidean', 'manhattan']
+                }
+            },
+            'Decision Tree': {
+                'model': DecisionTreeClassifier(random_state=42),
+                'params': {
+                    'max_depth': [5, 10, 15, None],
+                    'min_samples_split': [2, 5, 10],
+                    'criterion': ['gini', 'entropy']
+                }
+            },
+            'Gradient Boosting': {
+                'model': GradientBoostingClassifier(random_state=42),
+                'params': {
+                    'n_estimators': [50, 100, 150],
+                    'learning_rate': [0.1, 0.2, 0.3],
+                    'max_depth': [3, 5, 7]
+                }
+            },
+            'Extra Trees': {
+                'model': ExtraTreesClassifier(random_state=42, n_jobs=1),
+                'params': {
+                    'n_estimators': [50, 100, 150],
+                    'max_depth': [10, 15, None],
+                    'min_samples_split': [2, 5]
                 }
             }
         }
@@ -183,15 +212,22 @@ class NAFLDMLPipeline:
             print(f"  Recall: {recall:.3f}")
             print(f"  F1-Score: {f1:.3f}")
             
-        # Select best model based on F1-score
-        best_score = 0
+        # Select best model based on accuracy (as requested)
+        best_accuracy = 0
+        best_f1 = 0
         for name, scores in self.model_scores.items():
-            if scores['f1_score'] > best_score:
-                best_score = scores['f1_score']
+            # Primary criterion: accuracy, secondary: F1-score
+            if (scores['accuracy'] > best_accuracy) or \
+               (scores['accuracy'] == best_accuracy and scores['f1_score'] > best_f1):
+                best_accuracy = scores['accuracy']
+                best_f1 = scores['f1_score']
                 self.best_model_name = name
                 
         self.best_model = self.models[self.best_model_name]['model']
-        print(f"\n🏆 Best Model: {self.best_model_name} (F1-Score: {best_score:.3f})")
+        print(f"\n🏆 Best Model: {self.best_model_name}")
+        print(f"   Accuracy: {best_accuracy:.3f}")
+        print(f"   F1-Score: {best_f1:.3f}")
+        print(f"   Selected based on highest accuracy")
         
         return True
         

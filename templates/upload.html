@@ -11,7 +11,7 @@
     </div>
 </div>
 
-{% if not dataset %}
+{% if not show_dataset %}
 <div class="row">
     <div class="col-md-8 mx-auto">
         <div class="card">
@@ -34,7 +34,7 @@
     </div>
 </div>
 
-{% else %}
+{% elif show_dataset %}
 <!-- Dataset Display -->
 <div class="row mb-4">
     <div class="col-12">
@@ -79,7 +79,7 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header">
-                <h5><i class="fas fa-table"></i> Dataset Preview</h5>
+                <h5><i class="fas fa-table"></i> Dataset Preview (First 10 rows)</h5>
             </div>
             <div class="card-body">
                 <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
@@ -111,13 +111,13 @@
 <div class="row">
     <div class="col-12 text-center">
         <div class="card border-warning">
-            <div class="card-header bg-warning">
+            <div class="card-header bg-warning text-white">
                 <h5><i class="fas fa-cogs"></i> Model Training</h5>
             </div>
             <div class="card-body">
-                <p>Dataset loaded successfully! Click the button below to train and test the models.</p>
+                <p>Dataset loaded successfully! Click the button below to train and test multiple ML algorithms.</p>
                 <button type="button" class="btn btn-warning btn-lg" onclick="trainModels()">
-                    <i class="fas fa-play"></i> Train & Test
+                    <i class="fas fa-play"></i> Train & Test Models
                 </button>
             </div>
         </div>

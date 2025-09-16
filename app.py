@@ -175,18 +175,22 @@ def upload_data():
                     current_dataset = pd.read_csv(filepath)
                     flash(f'Dataset uploaded successfully! {len(current_dataset)} records found.', 'success')
                     
+                    # Prepare dataset preview (first 10 rows)
+                    dataset_preview = current_dataset.head(10)
+                    
                     return render_template('upload.html', 
-                                         dataset=current_dataset, 
+                                         dataset=dataset_preview, 
                                          dataset_info={
                                              'rows': len(current_dataset),
                                              'columns': len(current_dataset.columns),
                                              'filename': filename
-                                         })
+                                         },
+                                         show_dataset=True)
                     
                 except Exception as e:
                     flash(f'Error processing CSV: {str(e)}', 'error')
     
-    return render_template('upload.html')
+    return render_template('upload.html', show_dataset=False)
 
 @app.route('/train_model', methods=['POST'])
 @login_required

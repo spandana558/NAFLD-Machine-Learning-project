@@ -12,14 +12,306 @@
 </div>
 
 {% if model_comparison is not none %}
-<!-- Model Comparison -->
+<!-- Model Comparison Table -->
 <div class="row mb-4">
     <div class="col-12">
         <div class="card">
             <div class="card-header bg-primary text-white">
-                <h5><i class="fas fa-trophy"></i> Algorithm Comparison</h5>
+                <h5><i class="fas fa-trophy"></i> Algorithm Performance Comparison</h5>
             </div>
             <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Rank</th>
+                                <th>Model</th>
+                                <th>Accuracy</th>
+                                <th>Precision</th>
+                                <th>Recall</th>
+                                <th>F1-Score</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for index, row in model_comparison.iterrows() %}
+                            <tr {% if index == 0 %}class="table-success"{% endif %}>
+                                <td>
+                                    {% if index == 0 %}
+                                        <i class="fas fa-trophy text-warning"></i> {{ index + 1 }}
+                                    {% else %}
+                                        {{ index + 1 }}
+                                    {% endif %}
+                                </td>
+                                <td><strong>{{ row['Model'] }}</strong></td>
+                                <td>
+                                    <span class="badge bg-primary">{{ "%.1f"|format(row['Accuracy'] * 100) }}%</span>
+                                </td>
+                                <td>{{ "%.3f"|format(row['Precision']) }}</td>
+                                <td>{{ "%.3f"|format(row['Recall']) }}</td>
+                                <td>{{ "%.3f"|format(row['F1-Score']) }}</td>
+                                <td>
+                                    {% if index == 0 %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check-circle"></i> Selected
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Available</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Performance Metrics Cards -->
+<div class="row mb-4">
+    {% for index, row in model_comparison.iterrows() %}
+    {% if index < 4 %}
+    <div class="col-md-3 mb-3">
+        <div class="card {% if index == 0 %}border-success{% endif %}">
+            <div class="card-header {% if index == 0 %}bg-success text-white{% else %}bg-light{% endif %}">
+                <h6 class="mb-0">
+                    {% if index == 0 %}<i class="fas fa-crown"></i>{% endif %}
+                    {{ row['Model'] }}
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <small class="text-muted">Accuracy</small>
+                        <h6>{{ "%.1f"|format(row['Accuracy'] * 100) }}%</h6>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted">F1-Score</small>
+                        <h6>{{ "%.1f"|format(row['F1-Score'] * 100) }}%</h6>
+                    </div>
+                </div>
+                <div class="progress mt-2">
+                    <div class="progress-bar {% if index == 0 %}bg-success{% else %}bg-primary{% endif %}" 
+                         role="progressbar" style="width: {{ row['Accuracy'] * 100 }}%">
+                    </div>
+                </div>
+                {% if index == 0 %}
+                <div class="mt-2">
+                    <small class="text-success">
+                        <i class="fas fa-check-circle"></i> Currently deployed for predictions
+                    </small>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+</div>
+
+<!-- Performance Charts -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-chart-bar"></i> Accuracy Comparison</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="accuracyChart" width="400" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-chart-line"></i> All Metrics Comparison</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="metricsChart" width="400" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Algorithm Details -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-info-circle"></i> Algorithm Details</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Ensemble Methods:</h6>
+                        <ul>
+                            <li><strong>Random Forest:</strong> Ensemble of decision trees with bootstrap aggregating</li>
+                            <li><strong>XGBoost:</strong> Gradient boosting with advanced regularization</li>
+                            <li><strong>Extra Trees:</strong> Extremely randomized trees ensemble</li>
+                            <li><strong>Gradient Boosting:</strong> Sequential boosting algorithm</li>
+                        </ul>
+                        
+                        <h6>Linear Methods:</h6>
+                        <ul>
+                            <li><strong>Logistic Regression:</strong> Linear probabilistic classifier</li>
+                            <li><strong>SVM:</strong> Support Vector Machine with kernel methods</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Instance-Based:</h6>
+                        <ul>
+                            <li><strong>K-Nearest Neighbors:</strong> Non-parametric lazy learning algorithm</li>
+                        </ul>
+                        
+                        <h6>Tree-Based:</h6>
+                        <ul>
+                            <li><strong>Decision Tree:</strong> Single tree with recursive splitting</li>
+                        </ul>
+                        
+                        <div class="alert alert-info mt-3">
+                            <i class="fas fa-lightbulb"></i> <strong>Selection Criteria:</strong> 
+                            The algorithm with the highest accuracy is automatically selected for predictions.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<!-- No Data -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center">
+                <i class="fas fa-chart-line fa-4x text-muted mb-3"></i>
+                <h4>No Performance Data Available</h4>
+                <p>Upload a dataset and train models to see performance analysis.</p>
+                <a href="{{ url_for('upload_data') }}" class="btn btn-primary">
+                    <i class="fas fa-upload"></i> Upload Dataset
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+{% if model_comparison is not none %}
+// Prepare data for charts
+const modelNames = [{% for index, row in model_comparison.iterrows() %}'{{ row["Model"] }}'{% if not loop.last %},{% endif %}{% endfor %}];
+const accuracyData = [{% for index, row in model_comparison.iterrows() %}{{ row["Accuracy"] }}{% if not loop.last %},{% endif %}{% endfor %}];
+const precisionData = [{% for index, row in model_comparison.iterrows() %}{{ row["Precision"] }}{% if not loop.last %},{% endif %}{% endfor %}];
+const recallData = [{% for index, row in model_comparison.iterrows() %}{{ row["Recall"] }}{% if not loop.last %},{% endif %}{% endfor %}];
+const f1Data = [{% for index, row in model_comparison.iterrows() %}{{ row["F1-Score"] }}{% if not loop.last %},{% endif %}{% endfor %}];
+
+// Accuracy Chart
+const accuracyCtx = document.getElementById('accuracyChart').getContext('2d');
+new Chart(accuracyCtx, {
+    type: 'bar',
+    data: {
+        labels: modelNames,
+        datasets: [{
+            label: 'Accuracy',
+            data: accuracyData,
+            backgroundColor: [
+                'rgba(40, 167, 69, 0.8)',
+                'rgba(52, 144, 220, 0.8)',
+                'rgba(255, 193, 7, 0.8)',
+                'rgba(220, 53, 69, 0.8)',
+                'rgba(108, 117, 125, 0.8)',
+                'rgba(102, 16, 242, 0.8)',
+                'rgba(255, 133, 27, 0.8)',
+                'rgba(214, 51, 132, 0.8)'
+            ],
+            borderColor: [
+                'rgba(40, 167, 69, 1)',
+                'rgba(52, 144, 220, 1)',
+                'rgba(255, 193, 7, 1)',
+                'rgba(220, 53, 69, 1)',
+                'rgba(108, 117, 125, 1)',
+                'rgba(102, 16, 242, 1)',
+                'rgba(255, 133, 27, 1)',
+                'rgba(214, 51, 132, 1)'
+            ],
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 1,
+                ticks: {
+                    callback: function(value) {
+                        return (value * 100).toFixed(0) + '%';
+                    }
+                }
+            }
+        },
+        plugins: {
+            legend: {
+                display: false
+            }
+        }
+    }
+});
+
+// All Metrics Chart
+const metricsCtx = document.getElementById('metricsChart').getContext('2d');
+new Chart(metricsCtx, {
+    type: 'radar',
+    data: {
+        labels: modelNames,
+        datasets: [{
+            label: 'Accuracy',
+            data: accuracyData,
+            backgroundColor: 'rgba(52, 144, 220, 0.2)',
+            borderColor: 'rgba(52, 144, 220, 1)',
+            pointBackgroundColor: 'rgba(52, 144, 220, 1)',
+        }, {
+            label: 'Precision',
+            data: precisionData,
+            backgroundColor: 'rgba(40, 167, 69, 0.2)',
+            borderColor: 'rgba(40, 167, 69, 1)',
+            pointBackgroundColor: 'rgba(40, 167, 69, 1)',
+        }, {
+            label: 'Recall',
+            data: recallData,
+            backgroundColor: 'rgba(255, 193, 7, 0.2)',
+            borderColor: 'rgba(255, 193, 7, 1)',
+            pointBackgroundColor: 'rgba(255, 193, 7, 1)',
+        }, {
+            label: 'F1-Score',
+            data: f1Data,
+            backgroundColor: 'rgba(220, 53, 69, 0.2)',
+            borderColor: 'rgba(220, 53, 69, 1)',
+            pointBackgroundColor: 'rgba(220, 53, 69, 1)',
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            r: {
+                beginAtZero: true,
+                max: 1,
+                ticks: {
+                    callback: function(value) {
+                        return (value * 100).toFixed(0) + '%';
+                    }
+                }
+            }
+        }
+    }
+});
+{% endif %}
+</script>
+{% endblock %}
                 <div class="table-responsive">
                     <table class="table table-striped">
                         <thead>
