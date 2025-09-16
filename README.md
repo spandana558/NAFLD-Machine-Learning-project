@@ -49,15 +49,17 @@ Current NAFLD risk assessment methods include:
 
 This NAFLD Machine Learning Framework addresses the limitations of existing systems through a carefully curated selection of three sophisticated algorithms:
 
-### Sophisticated Algorithm Selection
-- **Random Forest**: Ensemble method providing excellent interpretability and feature importance ranking
-- **XGBoost**: Advanced gradient boosting algorithm with superior performance on medical datasets
-- **Logistic Regression**: Linear probabilistic model for clinical baseline and coefficient interpretability
+### Optimized Algorithm Selection
+- **Random Forest**: Selected as the optimal algorithm for NAFLD prediction based on medical literature and performance benchmarks
+  - Superior performance on healthcare datasets with mixed data types
+  - Built-in feature importance for clinical interpretability
+  - Robust handling of non-linear relationships in medical data
+  - Fast training with pre-optimized hyperparameters
 
 ### Explainable AI Integration
-- SHAP (SHapley Additive exPlanations) for prediction interpretation
-- Feature importance ranking for clinical decision support
-- Transparent model behavior explanation for all three algorithms
+- Feature importance ranking from Random Forest for clinical decision support
+- SHAP-based explanations for individual predictions
+- Transparent model behavior explanation optimized for medical professionals
 
 ### Comprehensive Feature Set
 - Biochemical markers (liver enzymes, lipid profile, glucose metabolism)
