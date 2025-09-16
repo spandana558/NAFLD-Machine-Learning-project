@@ -78,25 +78,34 @@ def load_ml_models():
     global ml_models, scaler, best_model, feature_names, model_metadata
     
     try:
-        if os.path.exists('models/metadata.pkl'):
-            model_metadata = joblib.load('models/metadata.pkl')
-            feature_names = model_metadata['feature_names']
+        # Check if all required files exist
+        required_files = ['models/metadata.pkl', 'models/best_model.pkl', 'models/scaler.pkl']
+        missing_files = [f for f in required_files if not os.path.exists(f)]
+        
+        if missing_files:
+            print(f"⚠️ Missing model files: {missing_files}")
+            print("Models need to be trained first")
+            return False
             
-        if os.path.exists('models/best_model.pkl'):
-            best_model = joblib.load('models/best_model.pkl')
-            
-        if os.path.exists('models/scaler.pkl'):
-            scaler = joblib.load('models/scaler.pkl')
-            
+        # Load all components
+        model_metadata = joblib.load('models/metadata.pkl')
+        feature_names = model_metadata['feature_names']
+        best_model = joblib.load('models/best_model.pkl')
+        scaler = joblib.load('models/scaler.pkl')
+        
         if os.path.exists('models/all_models.pkl'):
             ml_models = joblib.load('models/all_models.pkl')
+        
+        # Validate loaded objects
+        if best_model is None or scaler is None or feature_names is None:
+            print("❌ Error: Loaded model components are None")
+            return False
             
-        print("✅ ML models loaded successfully")
+        print(f"✅ ML models loaded successfully: {model_metadata.get('best_model_name', 'Unknown')}")
         return True
         
     except Exception as e:
-        print(f"⚠️ Error loading ML models: {e}")
-        print("Models will be trained when accessed")
+        print(f"❌ Error loading ML models: {e}")
         return False
 
 def train_models_if_needed():

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Error - NAFLD ML Framework{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-exclamation-triangle"></i> Error Occurred
+                </h4>
+            </div>
+            <div class="card-body text-center py-5">
+                <i class="fas fa-exclamation-circle fa-4x text-danger mb-3"></i>
+                <h3>{{ error or "An unexpected error occurred" }}</h3>
+                <p class="text-muted">We apologize for the inconvenience. Please try again or contact support if the problem persists.</p>
+                
+                <div class="mt-4">
+                    <a href="{{ url_for('home') }}" class="btn btn-primary me-2">
+                        <i class="fas fa-home"></i> Go Home
+                    </a>
+                    <a href="{{ url_for('upload_data') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-upload"></i> Upload Data
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="alert alert-info mt-4">
+            <h6><i class="fas fa-info-circle"></i> Common Issues</h6>
+            <ul class="mb-0">
+                <li>If you're trying to make predictions, ensure ML models are properly trained</li>
+                <li>Check that your CSV file has all required columns for batch upload</li>
+                <li>For manual entry, make sure all required fields are filled correctly</li>
+                <li>If the dashboard is not loading, try refreshing the page after a few moments</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

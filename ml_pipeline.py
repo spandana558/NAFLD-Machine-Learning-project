@@ -44,45 +44,40 @@ class NAFLDMLPipeline:
         self.y_test = None
         
         # Define models to train
+        # Simplified model configs for reliable training in constrained environments
         self.model_configs = {
             'Random Forest': {
-                'model': RandomForestClassifier(random_state=42),
+                'model': RandomForestClassifier(random_state=42, n_jobs=1),
                 'params': {
-                    'n_estimators': [100, 200],
-                    'max_depth': [10, 15, None],
-                    'min_samples_split': [2, 5]
+                    'n_estimators': [50, 100],
+                    'max_depth': [10, None]
                 }
             },
             'XGBoost': {
-                'model': XGBClassifier(random_state=42, eval_metric='mlogloss'),
+                'model': XGBClassifier(random_state=42, eval_metric='mlogloss', n_jobs=1, tree_method='hist'),
                 'params': {
-                    'n_estimators': [100, 200],
-                    'max_depth': [3, 6, 10],
-                    'learning_rate': [0.01, 0.1, 0.2]
+                    'n_estimators': [50, 100],
+                    'max_depth': [3, 6]
                 }
             },
             'Logistic Regression': {
                 'model': LogisticRegression(random_state=42, max_iter=1000),
                 'params': {
-                    'C': [0.1, 1, 10],
-                    'penalty': ['l2', 'elasticnet'],
-                    'solver': ['liblinear', 'saga']
+                    'C': [0.1, 1, 10]
                 }
             },
             'SVM': {
                 'model': SVC(random_state=42, probability=True),
                 'params': {
-                    'C': [0.1, 1, 10],
-                    'kernel': ['rbf', 'linear'],
-                    'gamma': ['scale', 'auto']
+                    'C': [0.1, 1],
+                    'kernel': ['rbf']
                 }
             },
             'KNN': {
                 'model': KNeighborsClassifier(),
                 'params': {
-                    'n_neighbors': [3, 5, 7, 9],
-                    'weights': ['uniform', 'distance'],
-                    'metric': ['euclidean', 'manhattan']
+                    'n_neighbors': [3, 5],
+                    'weights': ['uniform', 'distance']
                 }
             }
         }
