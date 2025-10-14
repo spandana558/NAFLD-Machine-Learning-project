@@ -1,7 +1,8 @@
+
 #!/usr/bin/env python3
 """
 Machine Learning Pipeline for NAFLD Risk Prediction
-Uses Random Forest algorithm optimized for NAFLD prediction with instant training
+Compares Random Forest, Decision Tree, and XGBoost algorithms
 """
 
 import pandas as pd
@@ -12,8 +13,10 @@ warnings.filterwarnings('ignore')
 
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
-from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, classification_report
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, confusion_matrix
 from sklearn.ensemble import RandomForestClassifier
+from sklearn.tree import DecisionTreeClassifier
+from xgboost import XGBClassifier
 
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -21,17 +24,19 @@ import os
 
 class NAFLDMLPipeline:
     """
-    Optimized ML pipeline for NAFLD risk prediction using Random Forest
-    - Fast training with pre-optimized parameters
-    - Excellent performance for medical datasets
-    - Built-in feature importance for clinical interpretability
+    ML pipeline for NAFLD risk prediction comparing three algorithms:
+    - Random Forest
+    - Decision Tree
+    - XGBoost
     """
 
     def __init__(self, data_path='data/nafld_dataset.csv'):
         """Initialize the ML pipeline"""
         self.data_path = data_path
+        self.models = {}
         self.model_scores = {}
-        self.best_model_name = 'Random Forest'
+        self.confusion_matrices = {}
+        self.best_model_name = None
         self.best_model = None
         self.scaler = StandardScaler()
         self.feature_names = []
@@ -40,21 +45,10 @@ class NAFLDMLPipeline:
         self.y_train = None
         self.y_test = None
 
-        # Pre-optimized Random Forest for NAFLD prediction
-        self.model = RandomForestClassifier(
-            n_estimators=200,
-            max_depth=15,
-            min_samples_split=5,
-            min_samples_leaf=2,
-            random_state=42,
-            n_jobs=-1
-        )
-
     def load_and_preprocess_data(self):
         """Load and preprocess the NAFLD dataset"""
         print("Loading and preprocessing data...")
 
-        # Load data
         if not os.path.exists(self.data_path):
             raise FileNotFoundError(f"Dataset not found at {self.data_path}")
 
@@ -78,81 +72,190 @@ class NAFLDMLPipeline:
 
         return True
 
-    def train_model(self):
-        """Train the Random Forest model"""
-        print("\n=== Training Random Forest Model ===")
+    def train_models(self):
+        """Train all three models"""
+        print("\n=== Training Models ===")
 
-        # Train the model
-        self.model.fit(self.X_train, self.y_train)
-        self.best_model = self.model
-
-        # Make predictions
-        y_pred = self.model.predict(self.X_test)
-        y_pred_proba = self.model.predict_proba(self.X_test)
-
-        # Calculate metrics
-        accuracy = accuracy_score(self.y_test, y_pred)
-        precision = precision_score(self.y_test, y_pred, average='macro')
-        recall = recall_score(self.y_test, y_pred, average='macro')
-        f1 = f1_score(self.y_test, y_pred, average='macro')
-
-        # Store scores
-        self.model_scores[self.best_model_name] = {
-            'accuracy': accuracy,
-            'precision': precision,
-            'recall': recall,
-            'f1_score': f1,
-            'predictions': y_pred,
-            'probabilities': y_pred_proba
+        # Define models
+        self.models = {
+            'Random Forest': RandomForestClassifier(
+                n_estimators=200,
+                max_depth=15,
+                min_samples_split=5,
+                min_samples_leaf=2,
+                random_state=42,
+                n_jobs=-1
+            ),
+            'Decision Tree': DecisionTreeClassifier(
+                max_depth=10,
+                min_samples_split=10,
+                min_samples_leaf=4,
+                random_state=42
+            ),
+            'XGBoost': XGBClassifier(
+                n_estimators=200,
+                max_depth=10,
+                learning_rate=0.1,
+                random_state=42,
+                eval_metric='mlogloss'
+            )
         }
 
-        print(f"Random Forest Performance:")
-        print(f"  Accuracy: {accuracy:.3f}")
-        print(f"  Precision: {precision:.3f}")
-        print(f"  Recall: {recall:.3f}")
-        print(f"  F1-Score: {f1:.3f}")
+        # Train each model
+        for name, model in self.models.items():
+            print(f"\nTraining {name}...")
+            model.fit(self.X_train, self.y_train)
+            
+            # Make predictions
+            y_pred = model.predict(self.X_test)
+            y_pred_proba = model.predict_proba(self.X_test)
+            
+            # Calculate metrics
+            accuracy = accuracy_score(self.y_test, y_pred)
+            precision = precision_score(self.y_test, y_pred, average='macro')
+            recall = recall_score(self.y_test, y_pred, average='macro')
+            f1 = f1_score(self.y_test, y_pred, average='macro')
+            
+            # Calculate confusion matrix
+            cm = confusion_matrix(self.y_test, y_pred)
+            
+            # Store results
+            self.model_scores[name] = {
+                'accuracy': accuracy,
+                'precision': precision,
+                'recall': recall,
+                'f1_score': f1,
+                'predictions': y_pred,
+                'probabilities': y_pred_proba
+            }
+            self.confusion_matrices[name] = cm
+            
+            print(f"{name} Performance:")
+            print(f"  Accuracy: {accuracy:.3f}")
+            print(f"  Precision: {precision:.3f}")
+            print(f"  Recall: {recall:.3f}")
+            print(f"  F1-Score: {f1:.3f}")
+
+        # Determine best model
+        best_accuracy = 0
+        for name, scores in self.model_scores.items():
+            if scores['accuracy'] > best_accuracy:
+                best_accuracy = scores['accuracy']
+                self.best_model_name = name
+                self.best_model = self.models[name]
+
+        print(f"\n🏆 Best Model: {self.best_model_name} (Accuracy: {best_accuracy:.3f})")
 
         return True
 
+    def create_confusion_matrices(self):
+        """Create confusion matrix visualizations for all models"""
+        print("\nCreating confusion matrices...")
+        
+        os.makedirs('plots', exist_ok=True)
+        
+        fig, axes = plt.subplots(1, 3, figsize=(18, 5))
+        risk_labels = ['Low Risk', 'Medium Risk', 'High Risk']
+        
+        for idx, (name, cm) in enumerate(self.confusion_matrices.items()):
+            sns.heatmap(cm, annot=True, fmt='d', cmap='Blues', 
+                       xticklabels=risk_labels, yticklabels=risk_labels,
+                       ax=axes[idx], cbar_kws={'label': 'Count'})
+            axes[idx].set_title(f'{name}\nAccuracy: {self.model_scores[name]["accuracy"]:.3f}')
+            axes[idx].set_ylabel('True Label')
+            axes[idx].set_xlabel('Predicted Label')
+        
+        plt.tight_layout()
+        plt.savefig('plots/confusion_matrices.png', dpi=300, bbox_inches='tight')
+        plt.close()
+        
+        print("✅ Confusion matrices saved to plots/confusion_matrices.png")
+
+    def create_model_comparison_chart(self):
+        """Create model comparison visualization"""
+        print("\nCreating model comparison chart...")
+        
+        os.makedirs('plots', exist_ok=True)
+        
+        # Prepare data
+        models = list(self.model_scores.keys())
+        metrics = ['accuracy', 'precision', 'recall', 'f1_score']
+        metric_labels = ['Accuracy', 'Precision', 'Recall', 'F1-Score']
+        
+        fig, ax = plt.subplots(figsize=(12, 6))
+        
+        x = np.arange(len(metric_labels))
+        width = 0.25
+        
+        for idx, model in enumerate(models):
+            values = [self.model_scores[model][m] for m in metrics]
+            offset = width * (idx - 1)
+            bars = ax.bar(x + offset, values, width, label=model)
+            
+            # Add value labels on bars
+            for bar in bars:
+                height = bar.get_height()
+                ax.text(bar.get_x() + bar.get_width()/2., height,
+                       f'{height:.3f}', ha='center', va='bottom', fontsize=9)
+        
+        ax.set_xlabel('Metrics', fontsize=12, fontweight='bold')
+        ax.set_ylabel('Score', fontsize=12, fontweight='bold')
+        ax.set_title('Algorithm Performance Comparison', fontsize=14, fontweight='bold')
+        ax.set_xticks(x)
+        ax.set_xticklabels(metric_labels)
+        ax.legend(loc='lower right')
+        ax.set_ylim(0, 1.1)
+        ax.grid(axis='y', alpha=0.3)
+        
+        plt.tight_layout()
+        plt.savefig('plots/model_comparison.png', dpi=300, bbox_inches='tight')
+        plt.close()
+        
+        print("✅ Model comparison chart saved to plots/model_comparison.png")
+
     def create_model_comparison_report(self):
-        """Create model comparison report for Random Forest"""
+        """Create model comparison report"""
         print("\n=== Model Performance Report ===")
 
-        # Create comparison DataFrame with single model
-        comparison_data = [{
-            'Model': self.best_model_name,
-            'Accuracy': self.model_scores[self.best_model_name]['accuracy'],
-            'Precision': self.model_scores[self.best_model_name]['precision'],
-            'Recall': self.model_scores[self.best_model_name]['recall'],
-            'F1-Score': self.model_scores[self.best_model_name]['f1_score']
-        }]
+        comparison_data = []
+        for name in self.models.keys():
+            comparison_data.append({
+                'Model': name,
+                'Accuracy': self.model_scores[name]['accuracy'],
+                'Precision': self.model_scores[name]['precision'],
+                'Recall': self.model_scores[name]['recall'],
+                'F1-Score': self.model_scores[name]['f1_score'],
+                'Best': '✓' if name == self.best_model_name else ''
+            })
 
         comparison_df = pd.DataFrame(comparison_data)
+        comparison_df = comparison_df.sort_values('Accuracy', ascending=False)
 
-        # Save comparison report
         os.makedirs('models', exist_ok=True)
         comparison_df.to_csv('models/model_comparison.csv', index=False)
 
-        print("Model Performance:")
-        print(comparison_df.round(3))
+        print("\nModel Performance Comparison:")
+        print(comparison_df.round(3).to_string(index=False))
+        
+        print(f"\n🏆 Best Algorithm: {self.best_model_name}")
+        print(f"   Accuracy: {self.model_scores[self.best_model_name]['accuracy']:.3f}")
 
         return comparison_df
 
     def create_feature_importance_plot(self):
-        """Create feature importance visualization"""
+        """Create feature importance visualization for Random Forest"""
         print("\nCreating feature importance plot...")
 
         os.makedirs('plots', exist_ok=True)
 
         try:
-            # Get feature importance
-            importance = self.model.feature_importances_
+            rf_model = self.models['Random Forest']
+            importance = rf_model.feature_importances_
             feature_importance = pd.DataFrame({
                 'feature': self.feature_names,
                 'importance': importance
             }).sort_values('importance', ascending=False)
 
-            # Create plot
             plt.figure(figsize=(10, 8))
             sns.barplot(data=feature_importance.head(10), x='importance', y='feature', palette='viridis')
             plt.title('Top 10 Feature Importance - Random Forest', fontsize=14, fontweight='bold')
@@ -161,7 +264,7 @@ class NAFLDMLPipeline:
             plt.savefig('plots/feature_importance.png', dpi=300, bbox_inches='tight')
             plt.close()
 
-            print("Feature importance plot saved to plots/feature_importance.png")
+            print("✅ Feature importance plot saved to plots/feature_importance.png")
 
         except Exception as e:
             print(f"Error creating feature importance plot: {e}")
@@ -169,58 +272,50 @@ class NAFLDMLPipeline:
         return True
 
     def save_models(self):
-        """Save trained model and preprocessing objects"""
-        print("\nSaving model and preprocessing objects...")
+        """Save trained models and preprocessing objects"""
+        print("\nSaving models and preprocessing objects...")
 
         os.makedirs('models', exist_ok=True)
 
-        # Save model and scaler
+        # Save all models
+        joblib.dump(self.models, 'models/all_models.pkl')
         joblib.dump(self.best_model, 'models/best_model.pkl')
         joblib.dump(self.scaler, 'models/scaler.pkl')
-
-        # Save model scores
         joblib.dump(self.model_scores, 'models/model_scores.pkl')
 
-        # Save feature names and metadata
+        # Save metadata
         metadata = {
             'feature_names': self.feature_names,
             'best_model_name': self.best_model_name,
-            'model_uses_scaling': False,  # Random Forest doesn't need scaling
+            'model_uses_scaling': False,
             'n_classes': 3,
             'class_names': ['Low Risk', 'Medium Risk', 'High Risk']
         }
         joblib.dump(metadata, 'models/metadata.pkl')
 
-        print(f"✅ Saved Random Forest model")
-        print("✅ Saved preprocessing objects")
-        print("✅ Saved model metadata")
+        print(f"✅ Saved all models (Random Forest, Decision Tree, XGBoost)")
+        print(f"✅ Best model: {self.best_model_name}")
+        print("✅ Saved preprocessing objects and metadata")
 
         return True
 
     def run_full_pipeline(self):
         """Run the complete ML pipeline"""
-        print("🚀 Starting NAFLD ML Pipeline...")
+        print("🚀 Starting NAFLD ML Pipeline with 3 Algorithms...")
 
         try:
-            # Step 1: Load and preprocess data
             self.load_and_preprocess_data()
-
-            # Step 2: Train model
-            self.train_model()
-
-            # Step 3: Create performance report
-            comparison_df = self.create_model_comparison_report()
-
-            # Step 4: Create feature importance plot
+            self.train_models()
+            self.create_confusion_matrices()
+            self.create_model_comparison_chart()
+            self.create_model_comparison_report()
             self.create_feature_importance_plot()
-
-            # Step 5: Save model
             self.save_models()
 
             print(f"\n🎉 Pipeline completed successfully!")
-            print(f"🏆 Model: {self.best_model_name}")
+            print(f"🏆 Best Model: {self.best_model_name}")
             print(f"📊 Accuracy: {self.model_scores[self.best_model_name]['accuracy']:.3f}")
-            print(f"📁 Model saved in 'models/' directory")
+            print(f"📁 Models and visualizations saved")
 
             return True
 

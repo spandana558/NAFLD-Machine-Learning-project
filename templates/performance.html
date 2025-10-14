@@ -117,28 +117,45 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr class="table-success">
+                            {% for i in range(model_comparison|length) %}
+                            <tr class="{% if model_comparison.iloc[i]['Best'] == '✓' %}table-success{% endif %}">
                                 <td>
-                                    <strong><i class="fas fa-tree text-success"></i> {{ model_comparison.iloc[0]['Model'] }}</strong>
+                                    <strong>
+                                        {% if 'Random Forest' in model_comparison.iloc[i]['Model'] %}
+                                            <i class="fas fa-tree text-success"></i>
+                                        {% elif 'Decision Tree' in model_comparison.iloc[i]['Model'] %}
+                                            <i class="fas fa-project-diagram text-info"></i>
+                                        {% elif 'XGBoost' in model_comparison.iloc[i]['Model'] %}
+                                            <i class="fas fa-rocket text-danger"></i>
+                                        {% endif %}
+                                        {{ model_comparison.iloc[i]['Model'] }}
+                                    </strong>
                                 </td>
                                 <td>
-                                    <span class="badge bg-primary fs-6">{{ "%.1f"|format(model_comparison.iloc[0]['Accuracy'] * 100) }}%</span>
+                                    <span class="badge bg-primary fs-6">{{ "%.1f"|format(model_comparison.iloc[i]['Accuracy'] * 100) }}%</span>
                                 </td>
                                 <td>
-                                    <span class="badge bg-success fs-6">{{ "%.1f"|format(model_comparison.iloc[0]['Precision'] * 100) }}%</span>
+                                    <span class="badge bg-success fs-6">{{ "%.1f"|format(model_comparison.iloc[i]['Precision'] * 100) }}%</span>
                                 </td>
                                 <td>
-                                    <span class="badge bg-info fs-6">{{ "%.1f"|format(model_comparison.iloc[0]['Recall'] * 100) }}%</span>
+                                    <span class="badge bg-info fs-6">{{ "%.1f"|format(model_comparison.iloc[i]['Recall'] * 100) }}%</span>
                                 </td>
                                 <td>
-                                    <span class="badge bg-warning fs-6">{{ "%.1f"|format(model_comparison.iloc[0]['F1-Score'] * 100) }}%</span>
+                                    <span class="badge bg-warning fs-6">{{ "%.1f"|format(model_comparison.iloc[i]['F1-Score'] * 100) }}%</span>
                                 </td>
                                 <td>
+                                    {% if model_comparison.iloc[i]['Best'] == '✓' %}
                                     <span class="badge bg-success">
-                                        <i class="fas fa-check-circle"></i> Active Model
+                                        <i class="fas fa-check-circle"></i> Best Model
                                     </span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">
+                                        <i class="fas fa-circle"></i> Compared
+                                    </span>
+                                    {% endif %}
                                 </td>
                             </tr>
+                            {% endfor %}
                         </tbody>
                     </table>
                 </div>

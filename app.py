@@ -254,7 +254,7 @@ def prediction():
                 'name': request.form.get('name', 'Patient'),
                 'age': int(request.form['age']),
                 'bmi': float(request.form['bmi']),
-                'alcohol_consumption': float(request.form['alcohol_consumption']),
+                'alcohol_consumption': 0.0,  # Default to 0 (field removed from form)
                 'exercise_frequency': float(request.form['exercise_frequency']),
                 'diet_quality': float(request.form['diet_quality']),
                 'systolic_bp': int(request.form['systolic_bp']),
