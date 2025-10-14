@@ -135,24 +135,26 @@
                             <tr>
                                 <td>{{ prediction.name or ('Patient ' + prediction.id|string) }}</td>
                                 <td>{{ prediction.age }}</td>
-                                <td>{{ prediction.bmi }}</td>
+                                <td>{{ "%.1f"|format(prediction.bmi) }}</td>
                                 <td>
                                     {% if prediction.predicted_risk == 0 %}
                                         <span class="badge bg-success">Low Risk</span>
                                     {% elif prediction.predicted_risk == 1 %}
-                                        <span class="badge bg-warning">Medium Risk</span>
-                                    {% else %}
+                                        <span class="badge bg-warning text-dark">Medium Risk</span>
+                                    {% elif prediction.predicted_risk == 2 %}
                                         <span class="badge bg-danger">High Risk</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Unknown</span>
                                     {% endif %}
                                 </td>
                                 <td>
                                     <small>
-                                        ALT: {{ prediction.alt }}, 
-                                        Chol: {{ prediction.total_cholesterol }}
+                                        ALT: {{ "%.0f"|format(prediction.alt) }}, 
+                                        Chol: {{ "%.0f"|format(prediction.total_cholesterol) }}
                                     </small>
                                 </td>
                                 <td>
-                                    <small>{{ prediction.created_at }}</small>
+                                    <small>{{ prediction.created_at[:16] if prediction.created_at else 'N/A' }}</small>
                                 </td>
                             </tr>
                             {% endfor %}

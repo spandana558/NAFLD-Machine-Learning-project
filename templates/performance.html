@@ -96,12 +96,26 @@
     </div>
 </div>
 
+<!-- Three Algorithm Comparison Visualization -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h5><i class="fas fa-chart-bar"></i> Three Algorithm Performance Comparison</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="algorithmComparisonChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Model Comparison Table -->
 <div class="row mb-4">
     <div class="col-12">
         <div class="card">
             <div class="card-header bg-dark text-white">
-                <h5><i class="fas fa-trophy"></i> Random Forest Model Performance</h5>
+                <h5><i class="fas fa-trophy"></i> Detailed Algorithm Comparison</h5>
             </div>
             <div class="card-body">
                 <div class="table-responsive">
@@ -376,6 +390,81 @@ new Chart(riskCtx, {
             title: {
                 display: true,
                 text: 'NAFLD Risk Level Distribution'
+            }
+        }
+    }
+});
+
+// Algorithm Comparison Chart
+const algorithmCtx = document.getElementById('algorithmComparisonChart').getContext('2d');
+new Chart(algorithmCtx, {
+    type: 'bar',
+    data: {
+        labels: ['Accuracy', 'Precision', 'Recall', 'F1-Score'],
+        datasets: [
+            {% for i in range(model_comparison|length) %}
+            {
+                label: '{{ model_comparison.iloc[i]["Model"] }}',
+                data: [
+                    {{ model_comparison.iloc[i]['Accuracy'] * 100 }},
+                    {{ model_comparison.iloc[i]['Precision'] * 100 }},
+                    {{ model_comparison.iloc[i]['Recall'] * 100 }},
+                    {{ model_comparison.iloc[i]['F1-Score'] * 100 }}
+                ],
+                backgroundColor: '{% if "Random Forest" in model_comparison.iloc[i]["Model"] %}rgba(40, 167, 69, 0.7){% elif "Decision Tree" in model_comparison.iloc[i]["Model"] %}rgba(23, 162, 184, 0.7){% else %}rgba(220, 53, 69, 0.7){% endif %}',
+                borderColor: '{% if "Random Forest" in model_comparison.iloc[i]["Model"] %}rgba(40, 167, 69, 1){% elif "Decision Tree" in model_comparison.iloc[i]["Model"] %}rgba(23, 162, 184, 1){% else %}rgba(220, 53, 69, 1){% endif %}',
+                borderWidth: 2,
+                borderRadius: 5
+            }{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'top',
+                labels: {
+                    font: {
+                        size: 12,
+                        weight: 'bold'
+                    }
+                }
+            },
+            title: {
+                display: true,
+                text: 'Performance Comparison: Random Forest vs Decision Tree vs XGBoost',
+                font: {
+                    size: 16,
+                    weight: 'bold'
+                }
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 100,
+                ticks: {
+                    callback: function(value) {
+                        return value + '%';
+                    }
+                },
+                title: {
+                    display: true,
+                    text: 'Performance (%)',
+                    font: {
+                        weight: 'bold'
+                    }
+                }
+            },
+            x: {
+                title: {
+                    display: true,
+                    text: 'Metrics',
+                    font: {
+                        weight: 'bold'
+                    }
+                }
             }
         }
     }
