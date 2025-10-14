@@ -397,28 +397,32 @@ new Chart(riskCtx, {
 
 // Algorithm Comparison Chart
 const algorithmCtx = document.getElementById('algorithmComparisonChart').getContext('2d');
+
+// Prepare datasets for all three algorithms
+const comparisonData = {
+    labels: ['Accuracy', 'Precision', 'Recall', 'F1-Score'],
+    datasets: []
+};
+
+{% for idx in range(model_comparison|length) %}
+comparisonData.datasets.push({
+    label: '{{ model_comparison.iloc[idx]["Model"] }}',
+    data: [
+        {{ (model_comparison.iloc[idx]['Accuracy'] * 100) | round(2) }},
+        {{ (model_comparison.iloc[idx]['Precision'] * 100) | round(2) }},
+        {{ (model_comparison.iloc[idx]['Recall'] * 100) | round(2) }},
+        {{ (model_comparison.iloc[idx]['F1-Score'] * 100) | round(2) }}
+    ],
+    backgroundColor: {% if "Random Forest" in model_comparison.iloc[idx]["Model"] %}'rgba(40, 167, 69, 0.7)'{% elif "Decision Tree" in model_comparison.iloc[idx]["Model"] %}'rgba(23, 162, 184, 0.7)'{% else %}'rgba(220, 53, 69, 0.7)'{% endif %},
+    borderColor: {% if "Random Forest" in model_comparison.iloc[idx]["Model"] %}'rgba(40, 167, 69, 1)'{% elif "Decision Tree" in model_comparison.iloc[idx]["Model"] %}'rgba(23, 162, 184, 1)'{% else %}'rgba(220, 53, 69, 1)'{% endif %},
+    borderWidth: 2,
+    borderRadius: 5
+});
+{% endfor %}
+
 new Chart(algorithmCtx, {
     type: 'bar',
-    data: {
-        labels: ['Accuracy', 'Precision', 'Recall', 'F1-Score'],
-        datasets: [
-            {% for i in range(model_comparison|length) %}
-            {
-                label: '{{ model_comparison.iloc[i]["Model"] }}',
-                data: [
-                    {{ model_comparison.iloc[i]['Accuracy'] * 100 }},
-                    {{ model_comparison.iloc[i]['Precision'] * 100 }},
-                    {{ model_comparison.iloc[i]['Recall'] * 100 }},
-                    {{ model_comparison.iloc[i]['F1-Score'] * 100 }}
-                ],
-                backgroundColor: '{% if "Random Forest" in model_comparison.iloc[i]["Model"] %}rgba(40, 167, 69, 0.7){% elif "Decision Tree" in model_comparison.iloc[i]["Model"] %}rgba(23, 162, 184, 0.7){% else %}rgba(220, 53, 69, 0.7){% endif %}',
-                borderColor: '{% if "Random Forest" in model_comparison.iloc[i]["Model"] %}rgba(40, 167, 69, 1){% elif "Decision Tree" in model_comparison.iloc[i]["Model"] %}rgba(23, 162, 184, 1){% else %}rgba(220, 53, 69, 1){% endif %}',
-                borderWidth: 2,
-                borderRadius: 5
-            }{% if not loop.last %},{% endif %}
-            {% endfor %}
-        ]
-    },
+    data: comparisonData,
     options: {
         responsive: true,
         plugins: {

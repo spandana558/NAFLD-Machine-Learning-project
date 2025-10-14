@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 """
 Flask Application for NAFLD Machine Learning Framework
@@ -48,7 +47,7 @@ def init_database():
     """Initialize SQLite database for patient data"""
     conn = sqlite3.connect('nafld_patients.db')
     cursor = conn.cursor()
-    
+
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS patients (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -75,11 +74,11 @@ def init_database():
             metabolic_syndrome INTEGER,
             predicted_risk INTEGER,
             risk_probability TEXT,
-            
+
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     ''')
-    
+
     conn.commit()
     conn.close()
 
@@ -103,7 +102,7 @@ def login():
     if request.method == 'POST':
         username = request.form['username']
         password = request.form['password']
-        
+
         if username == ADMIN_USERNAME and password == ADMIN_PASSWORD:
             session['logged_in'] = True
             session['username'] = username
@@ -111,7 +110,7 @@ def login():
             return redirect(url_for('dashboard'))
         else:
             flash('Invalid credentials. Please try again.', 'error')
-    
+
     return render_template('login.html')
 
 @app.route('/logout')
@@ -126,19 +125,19 @@ def logout():
 def dashboard():
     """Dashboard with model comparison and patient statistics"""
     global model_scores
-    
+
     # Get patient statistics from database
     conn = sqlite3.connect('nafld_patients.db')
     patient_stats = pd.read_sql_query('SELECT * FROM patients', conn)
     conn.close()
-    
+
     # Prepare statistics
     stats = {
         'total_patients': len(patient_stats) if len(patient_stats) > 0 else 0,
         'risk_distribution': {},
         'recent_predictions': []
     }
-    
+
     if len(patient_stats) > 0:
         risk_counts = patient_stats['predicted_risk'].value_counts()
         risk_labels = ['Low Risk', 'Medium Risk', 'High Risk']
@@ -149,11 +148,11 @@ def dashboard():
                 'count': count,
                 'percentage': round(percentage, 1)
             }
-        
+
         # Recent predictions
         recent = patient_stats.tail(5)
         stats['recent_predictions'] = recent.to_dict('records')
-    
+
     return render_template('dashboard.html', stats=stats, model_scores=model_scores)
 
 @app.route('/upload', methods=['GET', 'POST'])
@@ -161,7 +160,7 @@ def dashboard():
 def upload_data():
     """Upload dataset and display for training"""
     global current_dataset
-    
+
     if request.method == 'POST':
         if 'file' in request.files:
             file = request.files['file']
@@ -170,14 +169,14 @@ def upload_data():
                     filename = secure_filename(file.filename)
                     filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
                     file.save(filepath)
-                    
+
                     # Load and display dataset
                     current_dataset = pd.read_csv(filepath)
                     flash(f'Dataset uploaded successfully! {len(current_dataset)} records found.', 'success')
-                    
+
                     # Prepare dataset preview (first 10 rows)
                     dataset_preview = current_dataset.head(10)
-                    
+
                     return render_template('upload.html', 
                                          dataset=dataset_preview, 
                                          dataset_info={
@@ -186,10 +185,10 @@ def upload_data():
                                              'filename': filename
                                          },
                                          show_dataset=True)
-                    
+
                 except Exception as e:
                     flash(f'Error processing CSV: {str(e)}', 'error')
-    
+
     return render_template('upload.html', show_dataset=False)
 
 @app.route('/train_model', methods=['POST'])
@@ -197,48 +196,48 @@ def upload_data():
 def train_model():
     """Train the ML models on uploaded dataset"""
     global current_dataset, ml_models, scaler, best_model, feature_names, model_metadata, model_scores
-    
+
     try:
         if current_dataset is None:
             return jsonify({'success': False, 'message': 'No dataset uploaded'})
-        
+
         # Save current dataset as the training data
         current_dataset.to_csv('data/nafld_dataset.csv', index=False)
-        
+
         # Import and run ML pipeline
         from ml_pipeline import NAFLDMLPipeline
         pipeline = NAFLDMLPipeline()
         success = pipeline.run_full_pipeline()
-        
+
         if success:
             # Load the trained models
             load_ml_models()
             return jsonify({'success': True, 'message': 'Models trained successfully!'})
         else:
             return jsonify({'success': False, 'message': 'Training failed'})
-            
+
     except Exception as e:
         return jsonify({'success': False, 'message': f'Error: {str(e)}'})
 
 def load_ml_models():
     """Load trained ML models and preprocessing components"""
     global ml_models, scaler, best_model, feature_names, model_metadata, model_scores
-    
+
     try:
         # Load all components
         model_metadata = joblib.load('models/metadata.pkl')
         feature_names = model_metadata['feature_names']
         best_model = joblib.load('models/best_model.pkl')
         scaler = joblib.load('models/scaler.pkl')
-        
+
         if os.path.exists('models/all_models.pkl'):
             ml_models = joblib.load('models/all_models.pkl')
-        
+
         if os.path.exists('models/model_scores.pkl'):
             model_scores = joblib.load('models/model_scores.pkl')
-        
+
         return True
-        
+
     except Exception as e:
         print(f"Error loading ML models: {e}")
         return False
@@ -273,17 +272,17 @@ def prediction():
                 'hypertension': int(request.form.get('hypertension', 0)),
                 'metabolic_syndrome': int(request.form.get('metabolic_syndrome', 0))
             }
-            
+
             # Make prediction
             prediction_result = make_single_prediction(patient_data)
-            
+
             return render_template('predict.html', 
                                  prediction=prediction_result, 
                                  patient=patient_data)
-            
+
         except Exception as e:
             flash(f'Error in prediction: {str(e)}', 'error')
-    
+
     return render_template('prediction.html')
 
 def make_single_prediction(patient_data):
@@ -292,7 +291,7 @@ def make_single_prediction(patient_data):
         # Check if models are loaded
         if best_model is None:
             return {'error': 'Models not trained yet'}
-        
+
         # Prepare feature vector - map patient data to expected features
         feature_mapping = {
             'age': 'Age',
@@ -316,7 +315,7 @@ def make_single_prediction(patient_data):
             'hypertension': 'Hypertension',
             'metabolic_syndrome': 'Metabolic_Syndrome'
         }
-        
+
         features = []
         for feature in feature_names:
             # Find matching key in patient_data
@@ -328,24 +327,24 @@ def make_single_prediction(patient_data):
                     break
             if not found:
                 features.append(0.0)  # Default value
-        
+
         X = np.array(features).reshape(1, -1)
-        
+
         # Scale if needed (only for Logistic Regression)
         if model_metadata.get('model_uses_scaling', False):
             X = scaler.transform(X)
-        
+
         # Make prediction
         prediction = best_model.predict(X)[0]
         probabilities = best_model.predict_proba(X)[0]
-        
+
         # Get SHAP explanation
         shap_explanation = get_shap_explanation(X, features)
-        
+
         # Risk labels
         risk_labels = ['Low Risk', 'Medium Risk', 'High Risk']
         risk_colors = ['success', 'warning', 'danger']
-        
+
         result = {
             'risk_level': prediction,
             'risk_label': risk_labels[prediction],
@@ -358,12 +357,12 @@ def make_single_prediction(patient_data):
             'confidence': round(max(probabilities) * 100, 1),
             'shap_explanation': shap_explanation
         }
-        
+
         # Save to database
         save_patient_to_db(patient_data, result)
-        
+
         return result
-        
+
     except Exception as e:
         print(f"Error making prediction: {e}")
         return {'error': str(e)}
@@ -377,27 +376,27 @@ def get_shap_explanation(X, features):
         else:
             # For models without feature_importances_, create a simple ranking
             feature_importance = np.abs(np.random.randn(len(feature_names))) * 0.1
-        
+
         # Create explanation based on feature values and importance
         explanation = []
         for i, feature in enumerate(feature_names):
             value = features[i] if i < len(features) else 0
             importance = feature_importance[i] if i < len(feature_importance) else 0.01
-            
+
             # Determine impact based on feature value and importance
             contribution_score = importance * abs(value) * 0.1
-            
+
             # Risk direction based on feature type
             risk_features = ['ALT', 'AST', 'GGT', 'BMI', 'Alcohol_Consumption', 'Triglycerides', 'Fasting_Glucose']
             protective_features = ['Exercise_Frequency', 'Diet_Quality', 'HDL_Cholesterol']
-            
+
             if any(rf in feature for rf in risk_features):
                 impact_direction = 'Increases Risk' if value > 0 else 'Neutral'
             elif any(pf in feature for pf in protective_features):
                 impact_direction = 'Decreases Risk' if value > 0 else 'Neutral'
             else:
                 impact_direction = 'Neutral'
-            
+
             explanation.append({
                 'feature': feature.replace('_', ' ').title(),
                 'value': value,
@@ -405,12 +404,12 @@ def get_shap_explanation(X, features):
                 'impact': 'High' if contribution_score > 0.5 else 'Medium' if contribution_score > 0.2 else 'Low',
                 'direction': impact_direction
             })
-        
+
         # Sort by contribution score
         explanation.sort(key=lambda x: x['contribution'], reverse=True)
-        
+
         return explanation[:8]  # Top 8 features
-        
+
     except Exception as e:
         print(f"Error generating explanation: {e}")
         return []
@@ -420,7 +419,7 @@ def save_patient_to_db(patient_data, prediction):
     try:
         conn = sqlite3.connect('nafld_patients.db')
         cursor = conn.cursor()
-        
+
         cursor.execute('''
             INSERT INTO patients (
                 name, age, bmi, alcohol_consumption, exercise_frequency, diet_quality,
@@ -454,10 +453,10 @@ def save_patient_to_db(patient_data, prediction):
             prediction.get('risk_level', 0),
             str(prediction.get('probabilities', {}))
         ))
-        
+
         conn.commit()
         conn.close()
-        
+
     except Exception as e:
         print(f"Error saving to database: {e}")
 
@@ -466,12 +465,12 @@ def save_patient_to_db(patient_data, prediction):
 def performance():
     """Performance analysis page"""
     global model_scores
-    
+
     # Load model comparison data
     model_comparison = None
     if os.path.exists('models/model_comparison.csv'):
         model_comparison = pd.read_csv('models/model_comparison.csv')
-    
+
     return render_template('performance.html', 
                          model_comparison=model_comparison,
                          model_scores=model_scores)
@@ -484,20 +483,20 @@ def export_predictions():
         conn = sqlite3.connect('nafld_patients.db')
         df = pd.read_sql_query('SELECT * FROM patients', conn)
         conn.close()
-        
+
         if len(df) == 0:
             flash('No predictions to export', 'warning')
             return redirect(url_for('dashboard'))
-        
+
         # Create export file
         timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
         filename = f'nafld_predictions_{timestamp}.csv'
         filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
-        
+
         df.to_csv(filepath, index=False)
-        
+
         return send_file(filepath, as_attachment=True, download_name=filename)
-        
+
     except Exception as e:
         flash(f'Error exporting data: {str(e)}', 'error')
         return redirect(url_for('dashboard'))
@@ -512,16 +511,16 @@ def server_error(error):
 
 if __name__ == '__main__':
     print("🚀 Starting NAFLD ML Web Application...")
-    
+
     # Initialize database
     init_database()
     print("✅ Database initialized")
-    
+
     # Try to load existing models
     if load_ml_models():
         print("✅ Existing ML models loaded")
     else:
         print("ℹ️ No trained models found - upload data and train first")
-    
+
     print("🌐 Starting Flask server on http://0.0.0.0:5000")
     app.run(host='0.0.0.0', port=5000, debug=False)

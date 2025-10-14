@@ -221,10 +221,10 @@ class NAFLDMLPipeline:
         for name in self.models.keys():
             comparison_data.append({
                 'Model': name,
-                'Accuracy': self.model_scores[name]['accuracy'],
-                'Precision': self.model_scores[name]['precision'],
-                'Recall': self.model_scores[name]['recall'],
-                'F1-Score': self.model_scores[name]['f1_score'],
+                'Accuracy': float(self.model_scores[name]['accuracy']),
+                'Precision': float(self.model_scores[name]['precision']),
+                'Recall': float(self.model_scores[name]['recall']),
+                'F1-Score': float(self.model_scores[name]['f1_score']),
                 'Best': '✓' if name == self.best_model_name else ''
             })
 
@@ -233,6 +233,9 @@ class NAFLDMLPipeline:
 
         os.makedirs('models', exist_ok=True)
         comparison_df.to_csv('models/model_comparison.csv', index=False)
+        
+        print(f"\n✅ Model comparison saved to models/model_comparison.csv")
+        print(f"   Contains {len(comparison_df)} models")
 
         print("\nModel Performance Comparison:")
         print(comparison_df.round(3).to_string(index=False))

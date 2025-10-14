@@ -137,14 +137,14 @@
                                 <td>{{ prediction.age }}</td>
                                 <td>{{ "%.1f"|format(prediction.bmi) }}</td>
                                 <td>
-                                    {% if prediction.predicted_risk == 0 %}
-                                        <span class="badge bg-success">Low Risk</span>
-                                    {% elif prediction.predicted_risk == 1 %}
-                                        <span class="badge bg-warning text-dark">Medium Risk</span>
-                                    {% elif prediction.predicted_risk == 2 %}
-                                        <span class="badge bg-danger">High Risk</span>
+                                    {% set risk_labels = {0: 'Low Risk', 1: 'Medium Risk', 2: 'High Risk'} %}
+                                    {% set risk_colors = {0: 'success', 1: 'warning', 2: 'danger'} %}
+                                    {% if prediction.predicted_risk|int in [0, 1, 2] %}
+                                        <span class="badge bg-{{ risk_colors[prediction.predicted_risk|int] }}">
+                                            {{ risk_labels[prediction.predicted_risk|int] }}
+                                        </span>
                                     {% else %}
-                                        <span class="badge bg-secondary">Unknown</span>
+                                        <span class="badge bg-secondary">Unknown ({{ prediction.predicted_risk }})</span>
                                     {% endif %}
                                 </td>
                                 <td>
