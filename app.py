@@ -149,9 +149,16 @@ def dashboard():
                 'percentage': round(percentage, 1)
             }
 
-        # Recent predictions
+        # Recent predictions - convert to records and ensure predicted_risk is integer
         recent = patient_stats.tail(5)
-        stats['recent_predictions'] = recent.to_dict('records')
+        recent_records = recent.to_dict('records')
+        for record in recent_records:
+            # Ensure predicted_risk is a valid integer (0, 1, or 2)
+            try:
+                record['predicted_risk'] = int(record['predicted_risk'])
+            except:
+                record['predicted_risk'] = 0
+        stats['recent_predictions'] = recent_records
 
     return render_template('dashboard.html', stats=stats, model_scores=model_scores)
 
