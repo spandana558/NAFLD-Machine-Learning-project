@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+
+{% block title %}AI Explanations - NAFLD ML Framework{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-12">
+        <h2><i class="fas fa-lightbulb text-primary"></i> Explainable AI with SHAP</h2>
+        <p class="lead">Understanding how the ML model makes NAFLD risk predictions</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-brain"></i> What is SHAP?</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>SHAP (SHapley Additive exPlanations)</strong> is a cutting-edge explainable AI technique that helps us understand:</p>
+                <ul>
+                    <li><strong>Feature Importance:</strong> Which biochemical markers and lifestyle factors most influence NAFLD risk</li>
+                    <li><strong>Individual Predictions:</strong> Why a specific patient received their risk assessment</li>
+                    <li><strong>Model Behavior:</strong> How the AI model makes decisions across all patients</li>
+                    <li><strong>Trust & Transparency:</strong> Providing clear, interpretable explanations for medical predictions</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-light">
+            <div class="card-body text-center">
+                <i class="fas fa-chart-line fa-4x text-primary mb-3"></i>
+                <h5>SHAP Values</h5>
+                <p class="mb-0">Quantify the contribution of each feature to the final prediction</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Global Feature Importance -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-globe"></i> Global Feature Importance</h5>
+            </div>
+            <div class="card-body">
+                <p>These are the most important features across all NAFLD predictions:</p>
+                
+                <!-- Feature importance visualization would be loaded here -->
+                <div class="text-center py-4">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Top Biochemical Markers</h6>
+                            <div class="list-group">
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    ALT (Liver Enzyme)
+                                    <span class="badge bg-primary rounded-pill">High Impact</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    AST (Liver Enzyme)
+                                    <span class="badge bg-primary rounded-pill">High Impact</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    Triglycerides
+                                    <span class="badge bg-warning rounded-pill">Medium Impact</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    Fasting Glucose
+                                    <span class="badge bg-warning rounded-pill">Medium Impact</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-success">Top Lifestyle Factors</h6>
+                            <div class="list-group">
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    BMI
+                                    <span class="badge bg-primary rounded-pill">High Impact</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    Alcohol Consumption
+                                    <span class="badge bg-warning rounded-pill">Medium Impact</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    Exercise Frequency
+                                    <span class="badge bg-info rounded-pill">Protective</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    Diet Quality
+                                    <span class="badge bg-info rounded-pill">Protective</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info mt-3">
+                    <p class="mb-0"><strong>Note:</strong> SHAP visualizations will be automatically generated after training models and making predictions. Visit the dashboard after processing some patient data to see detailed SHAP plots.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- How to Interpret SHAP -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-question-circle"></i> How to Read SHAP Values</h5>
+            </div>
+            <div class="card-body">
+                <h6 class="text-primary">Positive SHAP Values</h6>
+                <p>Features that <strong>increase</strong> NAFLD risk:</p>
+                <ul>
+                    <li>Higher ALT/AST levels</li>
+                    <li>Elevated BMI</li>
+                    <li>High alcohol consumption</li>
+                    <li>Poor metabolic markers</li>
+                </ul>
+                
+                <h6 class="text-success">Negative SHAP Values</h6>
+                <p>Features that <strong>decrease</strong> NAFLD risk:</p>
+                <ul>
+                    <li>Regular exercise</li>
+                    <li>Good diet quality</li>
+                    <li>Normal liver enzymes</li>
+                    <li>Healthy cholesterol levels</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-stethoscope"></i> Clinical Interpretation</h5>
+            </div>
+            <div class="card-body">
+                <h6>For Healthcare Providers</h6>
+                <p>SHAP explanations help clinicians:</p>
+                <ul>
+                    <li><strong>Validate</strong> AI predictions against clinical knowledge</li>
+                    <li><strong>Identify</strong> key risk factors for individual patients</li>
+                    <li><strong>Prioritize</strong> interventions based on feature importance</li>
+                    <li><strong>Communicate</strong> risk factors clearly to patients</li>
+                </ul>
+                
+                <div class="alert alert-warning mt-3">
+                    <small><strong>Important:</strong> SHAP explanations complement but do not replace clinical judgment. Always consider the full clinical context.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Example SHAP Interpretation -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-example"></i> Example: Understanding a High-Risk Prediction</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <p>For a patient classified as <span class="badge bg-danger">High Risk</span>, SHAP might reveal:</p>
+                        
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Feature</th>
+                                        <th>Patient Value</th>
+                                        <th>SHAP Impact</th>
+                                        <th>Contribution</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="table-danger">
+                                        <td>ALT</td>
+                                        <td>85 U/L</td>
+                                        <td>+0.45</td>
+                                        <td>Strong risk increase</td>
+                                    </tr>
+                                    <tr class="table-warning">
+                                        <td>BMI</td>
+                                        <td>32.1</td>
+                                        <td>+0.23</td>
+                                        <td>Moderate risk increase</td>
+                                    </tr>
+                                    <tr class="table-warning">
+                                        <td>Triglycerides</td>
+                                        <td>280 mg/dL</td>
+                                        <td>+0.18</td>
+                                        <td>Moderate risk increase</td>
+                                    </tr>
+                                    <tr class="table-info">
+                                        <td>Exercise</td>
+                                        <td>1.2 hrs/week</td>
+                                        <td>+0.12</td>
+                                        <td>Low exercise increases risk</td>
+                                    </tr>
+                                    <tr class="table-success">
+                                        <td>Age</td>
+                                        <td>35 years</td>
+                                        <td>-0.08</td>
+                                        <td>Younger age slightly protective</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="alert alert-light">
+                            <h6>Clinical Takeaway</h6>
+                            <p>This patient's high risk is primarily driven by elevated liver enzymes (ALT) and obesity (BMI), with additional contributions from poor lipid profile and lack of exercise.</p>
+                            
+                            <p><strong>Recommended interventions:</strong></p>
+                            <ol>
+                                <li>Liver function evaluation</li>
+                                <li>Weight management program</li>
+                                <li>Lipid control therapy</li>
+                                <li>Structured exercise plan</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
