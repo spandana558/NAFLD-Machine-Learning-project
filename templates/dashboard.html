@@ -1,3 +1,7 @@
+<<<<<<< HEAD
+=======
+
+>>>>>>> 4b6b3f4e62b80ecac82df3c7c469ac6090294e44
 {% extends "base.html" %}
 
 {% block title %}Dashboard - NAFLD ML Framework{% endblock %}
@@ -150,7 +154,11 @@
                                     </small>
                                 </td>
                                 <td>
+<<<<<<< HEAD
                                     <small>{{ prediction.created_at.strftime('%Y-%m-%d %H:%M') if prediction.created_at else 'N/A' }}</small>
+=======
+                                    <small>{{ prediction.created_at[:16] if prediction.created_at else 'N/A' }}</small>
+>>>>>>> 4b6b3f4e62b80ecac82df3c7c469ac6090294e44
                                 </td>
                             </tr>
                             {% endfor %}
