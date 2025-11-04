@@ -1,0 +1,7 @@
+id,name,age,bmi,alcohol_consumption,exercise_frequency,diet_quality,systolic_bp,diastolic_bp,alt,ast,ggt,total_cholesterol,ldl_cholesterol,hdl_cholesterol,triglycerides,fasting_glucose,hba1c,insulin,diabetes,hypertension,metabolic_syndrome,predicted_risk,risk_probability,created_at
+1,Spandana,18,15.0,0.0,0.0,1.0,90,60,5.0,5.0,5.0,100,50,20,30,60,4.0,1.0,0,0,0,0,"{'Low Risk': 100.0, 'Medium Risk': 0.0, 'High Risk': 0.0}",2025-11-02 12:52:59
+2,bhavani,29,50.0,0.0,0.0,1.0,150,120,15.0,32.0,65.0,190,70,56,90,110,5.0,10.0,0,0,0,0,"{'Low Risk': 99.7, 'Medium Risk': 0.3, 'High Risk': 0.0}",2025-11-02 12:57:13
+3,Roopa Joshi ,45,49.0,0.0,2.0,3.0,130,100,180.0,176.0,300.0,160,234,45,98,68,14.0,49.0,1,0,0,2,"{'Low Risk': 0.6, 'Medium Risk': 1.1, 'High Risk': 98.3}",2025-11-02 12:59:01
+4,pooja,65,50.0,0.0,1.0,1.0,100,120,45.0,60.0,23.0,123,122,20,123,67,15.0,45.0,1,1,0,0,"{'Low Risk': 49.5, 'Medium Risk': 18.1, 'High Risk': 32.4}",2025-11-02 13:00:55
+5,Mamitha,20,40.0,0.0,1.0,2.0,120,100,129.0,123.0,115.0,120,112,99,65,66,12.0,45.0,1,1,0,2,"{'Low Risk': 5.0, 'Medium Risk': 4.0, 'High Risk': 91.0}",2025-11-02 13:04:39
+6,rashika,23,34.0,0.0,1.0,3.0,123,109,120.0,100.0,89.0,123,134,78,60,60,13.0,44.0,1,0,0,2,"{'Low Risk': 8.5, 'Medium Risk': 9.2, 'High Risk': 82.3}",2025-11-02 13:06:39

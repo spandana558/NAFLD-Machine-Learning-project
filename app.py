@@ -5,7 +5,6 @@ Non-Invasive Machine Learning Framework for Early Detection and Risk Prediction 
 """
 
 import os
-import sqlite3
 import joblib
 import pandas as pd
 import numpy as np
@@ -19,6 +18,17 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 from datetime import datetime
 import zipfile
+import mysql.connector
+from mysql.connector import Error
+
+# ------------------ MYSQL CONFIG (XAMPP defaults) ------------------
+MYSQL_CONFIG = {
+    'host': 'localhost',
+    'user': 'root',
+    'password': '',
+    'database': 'nafld_db'
+}
+# -------------------------------------------------------------------
 
 # Initialize Flask app
 app = Flask(__name__)
@@ -43,45 +53,71 @@ model_scores = None
 ADMIN_USERNAME = "admin"
 ADMIN_PASSWORD = "admin"
 
+# ------------------------------------------------------------------
+# Database helpers
+# ------------------------------------------------------------------
+def get_connection():
+    """Return a new MySQL connection using MYSQL_CONFIG."""
+    try:
+        conn = mysql.connector.connect(
+            host=MYSQL_CONFIG['host'],
+            user=MYSQL_CONFIG['user'],
+            password=MYSQL_CONFIG['password'],
+            database=MYSQL_CONFIG['database'],
+            autocommit=False
+        )
+        return conn
+    except Error as e:
+        print("Error connecting to MySQL:", e)
+        raise
+
 def init_database():
-    """Initialize SQLite database for patient data"""
-    conn = sqlite3.connect('nafld_patients.db')
-    cursor = conn.cursor()
-
-    cursor.execute('''
+    """Initialize MySQL database table for patient data (creates table if not exists)."""
+    create_table_sql = """
         CREATE TABLE IF NOT EXISTS patients (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT,
-            age INTEGER,
-            bmi REAL,
-            alcohol_consumption REAL,
-            exercise_frequency REAL,
-            diet_quality REAL,
-            systolic_bp INTEGER,
-            diastolic_bp INTEGER,
-            alt REAL,
-            ast REAL,
-            ggt REAL,
-            total_cholesterol INTEGER,
-            ldl_cholesterol INTEGER,
-            hdl_cholesterol INTEGER,
-            triglycerides INTEGER,
-            fasting_glucose INTEGER,
-            hba1c REAL,
-            insulin REAL,
-            diabetes INTEGER,
-            hypertension INTEGER,
-            metabolic_syndrome INTEGER,
-            predicted_risk INTEGER,
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            name VARCHAR(200),
+            age INT,
+            bmi DOUBLE,
+            alcohol_consumption DOUBLE,
+            exercise_frequency DOUBLE,
+            diet_quality DOUBLE,
+            systolic_bp INT,
+            diastolic_bp INT,
+            alt DOUBLE,
+            ast DOUBLE,
+            ggt DOUBLE,
+            total_cholesterol INT,
+            ldl_cholesterol INT,
+            hdl_cholesterol INT,
+            triglycerides INT,
+            fasting_glucose INT,
+            hba1c DOUBLE,
+            insulin DOUBLE,
+            diabetes INT,
+            hypertension INT,
+            metabolic_syndrome INT,
+            predicted_risk INT,
             risk_probability TEXT,
-
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
-    ''')
+    """
+    conn = None
+    try:
+        conn = get_connection()
+        cur = conn.cursor()
+        cur.execute(create_table_sql)
+        conn.commit()
+        cur.close()
+    except Exception as e:
+        print("Error initializing database:", e)
+    finally:
+        if conn:
+            conn.close()
 
-    conn.commit()
-    conn.close()
-
+# ------------------------------------------------------------------
+# Authentication decorator
+# ------------------------------------------------------------------
 def login_required(f):
     """Decorator to require login for protected routes"""
     def decorated_function(*args, **kwargs):
@@ -91,6 +127,9 @@ def login_required(f):
     decorated_function.__name__ = f.__name__
     return decorated_function
 
+# ------------------------------------------------------------------
+# Routes: Home / Login / Logout / Dashboard
+# ------------------------------------------------------------------
 @app.route('/')
 def home():
     """Home page with navigation and overview"""
@@ -126,10 +165,21 @@ def dashboard():
     """Dashboard with model comparison and patient statistics"""
     global model_scores
 
-    # Get patient statistics from database
-    conn = sqlite3.connect('nafld_patients.db')
-    patient_stats = pd.read_sql_query('SELECT * FROM patients', conn)
-    conn.close()
+    conn = None
+    patient_stats = pd.DataFrame()
+    try:
+        conn = get_connection()
+        cur = conn.cursor(dictionary=True)
+        cur.execute("SELECT * FROM patients ORDER BY id DESC")
+        rows = cur.fetchall()
+        cur.close()
+        if rows:
+            patient_stats = pd.DataFrame(rows)
+    except Exception as e:
+        print("Error fetching patients for dashboard:", e)
+    finally:
+        if conn:
+            conn.close()
 
     # Prepare statistics
     stats = {
@@ -139,29 +189,38 @@ def dashboard():
     }
 
     if len(patient_stats) > 0:
-        risk_counts = patient_stats['predicted_risk'].value_counts()
+        # ensure predicted_risk column is numeric
+        if 'predicted_risk' in patient_stats.columns:
+            patient_stats['predicted_risk'] = pd.to_numeric(patient_stats['predicted_risk'], errors='coerce').fillna(0).astype(int)
+        else:
+            patient_stats['predicted_risk'] = 0
+
+        risk_counts = patient_stats['predicted_risk'].value_counts().to_dict()
         risk_labels = ['Low Risk', 'Medium Risk', 'High Risk']
         for i in range(3):
             count = risk_counts.get(i, 0)
             percentage = (count / len(patient_stats)) * 100 if len(patient_stats) > 0 else 0
             stats['risk_distribution'][risk_labels[i]] = {
-                'count': count,
+                'count': int(count),
                 'percentage': round(percentage, 1)
             }
 
-        # Recent predictions - convert to records and ensure predicted_risk is integer
-        recent = patient_stats.tail(5)
+        # Recent predictions - latest 5 records (already ordered DESC)
+        recent = patient_stats.head(5)
         recent_records = recent.to_dict('records')
+        # Ensure predicted_risk is int
         for record in recent_records:
-            # Ensure predicted_risk is a valid integer (0, 1, or 2)
             try:
-                record['predicted_risk'] = int(record['predicted_risk'])
+                record['predicted_risk'] = int(record.get('predicted_risk', 0))
             except:
                 record['predicted_risk'] = 0
         stats['recent_predictions'] = recent_records
 
     return render_template('dashboard.html', stats=stats, model_scores=model_scores)
 
+# ------------------------------------------------------------------
+# Upload dataset route
+# ------------------------------------------------------------------
 @app.route('/upload', methods=['GET', 'POST'])
 @login_required
 def upload_data():
@@ -198,6 +257,9 @@ def upload_data():
 
     return render_template('upload.html', show_dataset=False)
 
+# ------------------------------------------------------------------
+# Train model route
+# ------------------------------------------------------------------
 @app.route('/train_model', methods=['POST'])
 @login_required
 def train_model():
@@ -209,6 +271,7 @@ def train_model():
             return jsonify({'success': False, 'message': 'No dataset uploaded'})
 
         # Save current dataset as the training data
+        os.makedirs('data', exist_ok=True)
         current_dataset.to_csv('data/nafld_dataset.csv', index=False)
 
         # Import and run ML pipeline
@@ -226,6 +289,9 @@ def train_model():
     except Exception as e:
         return jsonify({'success': False, 'message': f'Error: {str(e)}'})
 
+# ------------------------------------------------------------------
+# Load ML models
+# ------------------------------------------------------------------
 def load_ml_models():
     """Load trained ML models and preprocessing components"""
     global ml_models, scaler, best_model, feature_names, model_metadata, model_scores
@@ -233,7 +299,7 @@ def load_ml_models():
     try:
         # Load all components
         model_metadata = joblib.load('models/metadata.pkl')
-        feature_names = model_metadata['feature_names']
+        feature_names = model_metadata.get('feature_names', [])
         best_model = joblib.load('models/best_model.pkl')
         scaler = joblib.load('models/scaler.pkl')
 
@@ -249,6 +315,9 @@ def load_ml_models():
         print(f"Error loading ML models: {e}")
         return False
 
+# ------------------------------------------------------------------
+# Prediction routes
+# ------------------------------------------------------------------
 @app.route('/prediction', methods=['GET', 'POST'])
 @login_required
 def prediction():
@@ -338,7 +407,7 @@ def make_single_prediction(patient_data):
         X = np.array(features).reshape(1, -1)
 
         # Scale if needed (only for Logistic Regression)
-        if model_metadata.get('model_uses_scaling', False):
+        if model_metadata and model_metadata.get('model_uses_scaling', False) and scaler is not None:
             X = scaler.transform(X)
 
         # Make prediction
@@ -353,9 +422,9 @@ def make_single_prediction(patient_data):
         risk_colors = ['success', 'warning', 'danger']
 
         result = {
-            'risk_level': prediction,
-            'risk_label': risk_labels[prediction],
-            'risk_color': risk_colors[prediction],
+            'risk_level': int(prediction),
+            'risk_label': risk_labels[int(prediction)],
+            'risk_color': risk_colors[int(prediction)],
             'probabilities': {
                 'Low Risk': round(probabilities[0] * 100, 1),
                 'Medium Risk': round(probabilities[1] * 100, 1), 
@@ -407,7 +476,7 @@ def get_shap_explanation(X, features):
             explanation.append({
                 'feature': feature.replace('_', ' ').title(),
                 'value': value,
-                'contribution': contribution_score,
+                'contribution': float(contribution_score),
                 'impact': 'High' if contribution_score > 0.5 else 'Medium' if contribution_score > 0.2 else 'Low',
                 'direction': impact_direction
             })
@@ -421,52 +490,62 @@ def get_shap_explanation(X, features):
         print(f"Error generating explanation: {e}")
         return []
 
+# ------------------------------------------------------------------
+# Database write (insert prediction)
+# ------------------------------------------------------------------
 def save_patient_to_db(patient_data, prediction):
-    """Save patient data and prediction to database"""
+    """Save patient data and prediction to MySQL database"""
+    insert_sql = """
+        INSERT INTO patients (
+            name, age, bmi, alcohol_consumption, exercise_frequency, diet_quality,
+            systolic_bp, diastolic_bp, alt, ast, ggt, total_cholesterol,
+            ldl_cholesterol, hdl_cholesterol, triglycerides, fasting_glucose,
+            hba1c, insulin, diabetes, hypertension, metabolic_syndrome,
+            predicted_risk, risk_probability
+        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+    """
+    conn = None
     try:
-        conn = sqlite3.connect('nafld_patients.db')
-        cursor = conn.cursor()
-
-        cursor.execute('''
-            INSERT INTO patients (
-                name, age, bmi, alcohol_consumption, exercise_frequency, diet_quality,
-                systolic_bp, diastolic_bp, alt, ast, ggt, total_cholesterol,
-                ldl_cholesterol, hdl_cholesterol, triglycerides, fasting_glucose,
-                hba1c, insulin, diabetes, hypertension, metabolic_syndrome,
-                predicted_risk, risk_probability
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ''', (
+        conn = get_connection()
+        cur = conn.cursor()
+        cur.execute(insert_sql, (
             patient_data.get('name', 'Unknown'),
-            patient_data.get('age', 0),
-            patient_data.get('bmi', 0),
-            patient_data.get('alcohol_consumption', 0),
-            patient_data.get('exercise_frequency', 0),
-            patient_data.get('diet_quality', 0),
-            patient_data.get('systolic_bp', 0),
-            patient_data.get('diastolic_bp', 0),
-            patient_data.get('alt', 0),
-            patient_data.get('ast', 0),
-            patient_data.get('ggt', 0),
-            patient_data.get('total_cholesterol', 0),
-            patient_data.get('ldl_cholesterol', 0),
-            patient_data.get('hdl_cholesterol', 0),
-            patient_data.get('triglycerides', 0),
-            patient_data.get('fasting_glucose', 0),
-            patient_data.get('hba1c', 0),
-            patient_data.get('insulin', 0),
-            patient_data.get('diabetes', 0),
-            patient_data.get('hypertension', 0),
-            patient_data.get('metabolic_syndrome', 0),
-            prediction.get('risk_level', 0),
+            int(patient_data.get('age', 0)),
+            float(patient_data.get('bmi', 0)),
+            float(patient_data.get('alcohol_consumption', 0)),
+            float(patient_data.get('exercise_frequency', 0)),
+            float(patient_data.get('diet_quality', 0)),
+            int(patient_data.get('systolic_bp', 0)),
+            int(patient_data.get('diastolic_bp', 0)),
+            float(patient_data.get('alt', 0)),
+            float(patient_data.get('ast', 0)),
+            float(patient_data.get('ggt', 0)),
+            int(patient_data.get('total_cholesterol', 0)),
+            int(patient_data.get('ldl_cholesterol', 0)),
+            int(patient_data.get('hdl_cholesterol', 0)),
+            int(patient_data.get('triglycerides', 0)),
+            int(patient_data.get('fasting_glucose', 0)),
+            float(patient_data.get('hba1c', 0)),
+            float(patient_data.get('insulin', 0)),
+            int(patient_data.get('diabetes', 0)),
+            int(patient_data.get('hypertension', 0)),
+            int(patient_data.get('metabolic_syndrome', 0)),
+            int(prediction.get('risk_level', 0)),
             str(prediction.get('probabilities', {}))
         ))
-
         conn.commit()
-        conn.close()
-
+        cur.close()
     except Exception as e:
         print(f"Error saving to database: {e}")
+        if conn:
+            conn.rollback()
+    finally:
+        if conn:
+            conn.close()
 
+# ------------------------------------------------------------------
+# Performance & Export routes
+# ------------------------------------------------------------------
 @app.route('/performance')
 @login_required
 def performance():
@@ -486,28 +565,35 @@ def performance():
 @login_required
 def export_predictions():
     """Export all predictions to CSV"""
+    conn = None
     try:
-        conn = sqlite3.connect('nafld_patients.db')
-        df = pd.read_sql_query('SELECT * FROM patients', conn)
-        conn.close()
+        conn = get_connection()
+        cur = conn.cursor(dictionary=True)
+        cur.execute('SELECT * FROM patients')
+        rows = cur.fetchall()
+        cur.close()
 
-        if len(df) == 0:
+        if not rows:
             flash('No predictions to export', 'warning')
             return redirect(url_for('dashboard'))
 
-        # Create export file
+        df = pd.DataFrame(rows)
         timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
         filename = f'nafld_predictions_{timestamp}.csv'
         filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
-
         df.to_csv(filepath, index=False)
 
         return send_file(filepath, as_attachment=True, download_name=filename)
-
     except Exception as e:
         flash(f'Error exporting data: {str(e)}', 'error')
         return redirect(url_for('dashboard'))
+    finally:
+        if conn:
+            conn.close()
 
+# ------------------------------------------------------------------
+# Error handlers
+# ------------------------------------------------------------------
 @app.errorhandler(404)
 def not_found(error):
     return render_template('error.html', error="Page not found"), 404
@@ -516,12 +602,15 @@ def not_found(error):
 def server_error(error):
     return render_template('error.html', error="Internal server error"), 500
 
+# ------------------------------------------------------------------
+# Main
+# ------------------------------------------------------------------
 if __name__ == '__main__':
     print("🚀 Starting NAFLD ML Web Application...")
 
-    # Initialize database
+    # Initialize database (will create table if missing)
     init_database()
-    print("✅ Database initialized")
+    print("✅ Database initialized (MySQL)")
 
     # Try to load existing models
     if load_ml_models():
